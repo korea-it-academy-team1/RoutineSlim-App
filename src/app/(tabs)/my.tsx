@@ -59,6 +59,7 @@ export default function MyRoute() {
     else if (menu === 'usage') router.push('/usage');
     else if (menu === 'cleanup') router.push('/my/cleanup');
     else if (menu === 'communityActivity') router.push('/my/community-activity');
+    else if (menu === 'notices') router.push('/my/notices');
     else if (menu === 'withdraw') void handleWithdraw();
     // 나머지 메뉴는 아직 화면이 없다
   };
