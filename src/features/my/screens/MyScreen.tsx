@@ -52,6 +52,9 @@ type MyScreenProps = {
   usageCandidateCount?: number;
   /** 정리 목록에 담은 구독 수 (불러오기 전 undefined) */
   cleanupCount?: number;
+  /** 이번 달 해지 절약 (서버 리포트). 불러오기 전이나 실패하면 0 으로 보인다 */
+  monthSavedAmount?: number;
+  monthCanceledCount?: number;
   onPressMenu?: (menu: MyMenu) => void;
   onLogout?: () => void;
 };
@@ -67,6 +70,8 @@ export function MyScreen({
   budgetLabel,
   usageCandidateCount,
   cleanupCount,
+  monthSavedAmount = 0,
+  monthCanceledCount = 0,
   onPressMenu,
   onLogout,
 }: MyScreenProps) {
@@ -89,8 +94,11 @@ export function MyScreen({
             <Text style={styles.retryText}>다시 시도</Text>
           </Pressable>
         ) : null}
-        {/* 해지 기록(절약 리포트) API 가 아직 없어 0 으로 보여 준다 */}
-        <SavingsReportCard savedAmount={0} cancelledCount={0} onPressReport={open('report')} />
+        <SavingsReportCard
+          savedAmount={monthSavedAmount}
+          cancelledCount={monthCanceledCount}
+          onPressReport={open('report')}
+        />
 
         <View style={styles.sections}>
           <SettingsSection title="구독 관리">
