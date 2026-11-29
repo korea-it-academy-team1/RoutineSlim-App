@@ -8,6 +8,7 @@ import { useMyInfo } from '@/features/my/hooks/useMyInfo';
 import { MyScreen, type MyMenu } from '@/features/my/screens/MyScreen';
 import { confirmDialog, showMessage } from '@/features/my/utils/dialog';
 import { formatNotification, slimDays } from '@/features/my/utils/myInfo';
+import { useSavingsReport } from '@/features/report/hooks/useSavingsReport';
 import { useCleanupItems } from '@/features/usage/hooks/useCleanupItems';
 import { useUsageChecks } from '@/features/usage/hooks/useUsageChecks';
 import { isCandidateLevel } from '@/features/usage/utils/usageLevels';
@@ -24,6 +25,7 @@ export default function MyRoute() {
         .length
     : undefined;
   const { items: cleanupItems } = useCleanupItems();
+  const { report: savingsReport } = useSavingsReport(); // 이번 달
   const [withdrawing, setWithdrawing] = useState(false);
 
   const handleLogout = async () => {
@@ -53,6 +55,7 @@ export default function MyRoute() {
 
   const handlePressMenu = (menu: MyMenu) => {
     if (menu === 'profile') router.push('/my/profile');
+    else if (menu === 'report') router.push('/my/report');
     else if (menu === 'subscriptions') router.push('/my/subscriptions');
     else if (menu === 'budget') router.push('/my/budget');
     else if (menu === 'notifications') router.push('/my/notifications');
@@ -83,6 +86,8 @@ export default function MyRoute() {
       budgetLabel={info ? (info.monthlyBudget ? formatWon(info.monthlyBudget) : '미설정') : undefined}
       usageCandidateCount={usageCandidateCount}
       cleanupCount={cleanupItems?.length}
+      monthSavedAmount={savingsReport?.monthSavedAmount}
+      monthCanceledCount={savingsReport?.monthCanceledCount}
       onPressMenu={handlePressMenu}
       onLogout={handleLogout}
     />
