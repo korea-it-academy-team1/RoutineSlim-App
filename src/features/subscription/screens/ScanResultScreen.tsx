@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,9 +15,9 @@ import { colors, radius, spacing, typography } from '@/theme';
 import type { DateKey } from '@/utils/date';
 import { formatWon } from '@/utils/format';
 
-import { CATEGORY_META, CATEGORY_ORDER } from '../categories';
+import { CATEGORY_META, CATEGORY_ORDER, categoryFromId } from '../categories';
 import { ServiceLogoView } from '../components/ServiceLogoView';
-import type { ScanResult, ServiceLogo, Subscription, SubscriptionCategory } from '../types';
+import type { ScanResult, ScanResultItem, ServiceLogo, Subscription, SubscriptionCategory } from '../types';
 import {
   CYCLE_OPTIONS,
   digitsOnly,
@@ -38,6 +38,8 @@ export type ScanResultDraft = {
   existingId?: string;
 };
 
+type DuplicateChoice = 'update' | 'create';
+
 const CATEGORY_OPTIONS = CATEGORY_ORDER.map((c) => ({ value: c, label: CATEGORY_META[c].label }));
 
 /** 등록된 구독이 아니면 서비스 이름 첫 글자로 로고를 대신한다 */
@@ -45,9 +47,13 @@ function fallbackLogo(name: string): ServiceLogo {
   return { kind: 'text', text: name.trim().charAt(0), color: colors.primary, fontSize: 20, background: colors.primarySoft };
 }
 
+function getItemDisplayName(item: ScanResultItem): string {
+  return (item.serviceName ?? item.name).trim();
+}
+
 type ScanResultScreenProps = {
   result: ScanResult;
-  /** 이미 등록된 구독 (같은 이름이면 '업데이트'로 안내) */
+  /** 이미 등록된 구독 (같은 이름 또는 presetId 이면 중복 안내) */
   subscriptions: Subscription[];
   onBack: () => void;
   onPreviewSource?: () => void;
@@ -67,34 +73,151 @@ export function ScanResultScreen({
   submitting = false,
   errorMessage,
 }: ScanResultScreenProps) {
+  const items = result.items ?? [];
+  const hasMultipleItems = items.length > 1;
+  const subscriptionItems = useMemo(
+    () => (hasMultipleItems ? items.filter((item) => item.subscription) : []),
+    [hasMultipleItems, items],
+  );
+  const nonSubscriptionItems = useMemo(
+    () => (hasMultipleItems ? items.filter((item) => !item.subscription) : []),
+    [hasMultipleItems, items],
+  );
+
+  // (a) 구독 품목과 비구독 품목이 섞여 있는 경우
+  const hasMixedItems = hasMultipleItems && subscriptionItems.length > 0 && nonSubscriptionItems.length > 0;
+
+  // (b) 구독 결제로 보이지 않는 경우 (presetMatched === false)
+  const isUnmatchedNonSubscription = result.presetMatched === false;
+
+  const initialSelectedSubIndex = useMemo(() => {
+    if (!hasMixedItems) return -1;
+    const matchedIdx = subscriptionItems.findIndex(
+      (item) =>
+        getItemDisplayName(item) === result.name.trim() ||
+        (result.presetId != null && item.presetId != null && item.presetId === result.presetId),
+    );
+    return matchedIdx >= 0 ? matchedIdx : 0;
+  }, [hasMixedItems, subscriptionItems, result.name, result.presetId]);
+
+  const [selectedSubIndex, setSelectedSubIndex] = useState<number>(initialSelectedSubIndex);
   const [name, setName] = useState(result.name);
   const [category, setCategory] = useState<SubscriptionCategory | null>(result.category);
+  const [presetId, setPresetId] = useState<number | null>(result.presetId);
   const [priceInput, setPriceInput] = useState(result.price ? String(result.price) : '');
   const [priceFocused, setPriceFocused] = useState(false);
   const [cycle, setCycle] = useState<BillingCycle>(result.cycle);
   const [dateInput, setDateInput] = useState(result.nextBillingDate ? formatDateInput(result.nextBillingDate) : '');
   const [openSheet, setOpenSheet] = useState<'category' | 'cycle' | null>(null);
 
+  const [confirmedAsSubscription, setConfirmedAsSubscription] = useState<boolean>(!isUnmatchedNonSubscription);
+  const [duplicateChoice, setDuplicateChoice] = useState<DuplicateChoice | null>(null);
+
+  useEffect(() => {
+    setSelectedSubIndex(initialSelectedSubIndex);
+    setName(result.name);
+    setCategory(result.category);
+    setPresetId(result.presetId);
+    setPriceInput(result.price ? String(result.price) : '');
+    setCycle(result.cycle);
+    setDateInput(result.nextBillingDate ? formatDateInput(result.nextBillingDate) : '');
+    setConfirmedAsSubscription(result.presetMatched !== false);
+    setDuplicateChoice(null);
+  }, [result, initialSelectedSubIndex]);
+
+  const handleSelectSubscriptionItem = (index: number) => {
+    const picked = subscriptionItems[index];
+    if (!picked) return;
+    setSelectedSubIndex(index);
+    const nextName = getItemDisplayName(picked);
+    setName(nextName);
+    setPriceInput(picked.price != null && picked.price > 0 ? String(picked.price) : '');
+    const mappedCategory = categoryFromId(picked.categoryId);
+    if (mappedCategory) {
+      setCategory(mappedCategory);
+    }
+    setPresetId(picked.presetId);
+  };
+
+  const handleChangeName = (text: string) => {
+    setName(text);
+    if (text.trim() !== result.name.trim()) {
+      setPresetId(null);
+    } else if (!hasMixedItems) {
+      setPresetId(result.presetId);
+    }
+  };
+
   const price = Number(priceInput) || 0;
   const nextBillingDate = parseDateInput(dateInput);
-  const existing = subscriptions.find((s) => s.name === name.trim());
-  const canSubmit = name.trim().length > 0 && !!category && price > 0 && !!nextBillingDate && !submitting;
+  const trimmedName = name.trim();
+
+  const existing = useMemo(() => {
+    if (!trimmedName && presetId == null) return undefined;
+    return subscriptions.find((s) => {
+      const sameName = trimmedName.length > 0 && s.name.trim() === trimmedName;
+      const subPresetId = (s as Subscription & { presetId?: number | null }).presetId;
+      const samePreset = presetId != null && subPresetId != null && subPresetId === presetId;
+      return sameName || samePreset;
+    });
+  }, [subscriptions, trimmedName, presetId]);
+
+  useEffect(() => {
+    setDuplicateChoice(null);
+  }, [existing?.id]);
+
+  const needsSubscriptionConfirmation = isUnmatchedNonSubscription && !confirmedAsSubscription;
+  const needsDuplicateSelection = !!existing && duplicateChoice === null;
+
+  const canSubmit =
+    trimmedName.length > 0 &&
+    !!category &&
+    price > 0 &&
+    !!nextBillingDate &&
+    !submitting &&
+    !needsSubscriptionConfirmation &&
+    !needsDuplicateSelection;
+
   // 인식한 값이 하나라도 비어 있으면 안내 문구를 바꾼다
   const complete = !!result.name && !!result.price && !!result.nextBillingDate && !!result.category;
 
   // 편집 중에는 숫자만, 아닐 때는 시안처럼 '17,000원'으로 보여준다
   const priceText = price > 0 ? (priceFocused ? price.toLocaleString('ko-KR') : formatWon(price)) : '';
 
+  const excludedSummary = useMemo(() => {
+    if (nonSubscriptionItems.length === 0) return '';
+    const sample = nonSubscriptionItems
+      .slice(0, 2)
+      .map((item) => (item.price != null ? `${item.name} ${formatWon(item.price)}` : item.name))
+      .join(', ');
+    return nonSubscriptionItems.length > 2 ? `${sample} 등` : `${sample} 등`;
+  }, [nonSubscriptionItems]);
+
+  const recognizedSummary = useMemo(() => {
+    const parts: string[] = [];
+    if (result.storeName) {
+      parts.push(`상호: ${result.storeName}`);
+    }
+    const itemNames =
+      result.recognizedItemNames && result.recognizedItemNames.length > 0
+        ? result.recognizedItemNames
+        : items.map((item) => item.name).filter(Boolean);
+    if (itemNames.length > 0) {
+      parts.push(`품목: ${itemNames.join(', ')}`);
+    }
+    return parts.join('\n');
+  }, [result.storeName, result.recognizedItemNames, items]);
+
   const submit = () => {
     if (!canSubmit || !nextBillingDate || !category) return;
     onSubmit({
-      name: name.trim(),
+      name: trimmedName,
       category,
-      presetId: name.trim() === result.name ? result.presetId : null,
+      presetId,
       price,
       cycle,
       nextBillingDate,
-      existingId: existing?.id,
+      existingId: existing ? (duplicateChoice === 'update' ? existing.id : undefined) : undefined,
     });
   };
 
@@ -129,10 +252,96 @@ export function ScanResultScreen({
             </Pressable>
           </View>
 
+          {hasMixedItems ? (
+            <View style={styles.mixedBox}>
+              <Text style={styles.mixedTitle}>영수증에 구독이 아닌 구매도 있어요</Text>
+              <Text style={styles.mixedDesc}>
+                {`구독 품목만 등록돼요. ${excludedSummary ? `${excludedSummary} ` : ''}비구독 품목은 제외돼요.`}
+              </Text>
+              <View style={styles.itemList}>
+                {items.map((item, idx) => {
+                  const isSub = item.subscription;
+                  const subIndex = isSub
+                    ? subscriptionItems.findIndex((s) => s === item)
+                    : -1;
+                  const selected = isSub && subIndex === selectedSubIndex;
+                  const displayName = getItemDisplayName(item);
+
+                  return (
+                    <Pressable
+                      key={`${item.name}-${idx}`}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected, disabled: !isSub }}
+                      disabled={!isSub}
+                      onPress={() => isSub && handleSelectSubscriptionItem(subIndex)}
+                      style={[
+                        styles.itemRow,
+                        !isSub && styles.itemRowDisabled,
+                        selected && styles.itemRowSelected,
+                      ]}
+                    >
+                      <View style={[styles.radioOuter, selected && styles.radioOuterSelected, !isSub && styles.radioDisabled]}>
+                        {selected ? <View style={styles.radioInner} /> : null}
+                      </View>
+                      <View style={styles.itemInfo}>
+                        <Text style={[styles.itemName, !isSub && styles.itemTextMuted]} numberOfLines={1}>
+                          {displayName}
+                        </Text>
+                        {isSub && item.name !== displayName ? (
+                          <Text style={styles.itemSubMeta} numberOfLines={1}>
+                            {item.name}
+                          </Text>
+                        ) : null}
+                      </View>
+                      {isSub ? (
+                        <View style={styles.subBadge}>
+                          <Text style={styles.subBadgeText}>구독</Text>
+                        </View>
+                      ) : null}
+                      <Text style={[styles.itemPrice, !isSub && styles.itemTextMuted]}>
+                        {item.price != null ? formatWon(item.price) : '-'}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+
+          {isUnmatchedNonSubscription ? (
+            <View style={styles.unmatchedBox}>
+              <Text style={styles.unmatchedTitle}>구독 결제가 아닌 것 같아요</Text>
+              {recognizedSummary ? <Text style={styles.unmatchedDetail}>{recognizedSummary}</Text> : null}
+              <Text style={styles.unmatchedDesc}>
+                {confirmedAsSubscription
+                  ? '구독 결제로 등록하도록 확인했어요. 아래 정보를 확인해 주세요.'
+                  : '구독 결제가 맞다면 아래 버튼을 눌러 구독으로 등록할 수 있어요.'}
+              </Text>
+              <View style={styles.choiceRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setConfirmedAsSubscription(true)}
+                  style={[styles.choiceBtn, confirmedAsSubscription && styles.choiceBtnSelected]}
+                >
+                  <Text style={[styles.choiceBtnText, confirmedAsSubscription && styles.choiceBtnTextSelected]}>
+                    구독으로 등록할래요
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onBack}
+                  style={styles.choiceBtn}
+                >
+                  <Text style={styles.choiceBtnText}>다시 스캔하기</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+
           <FormField label="서비스 이름">
             <FormInput
               value={name}
-              onChangeText={setName}
+              onChangeText={handleChangeName}
               placeholder="서비스 이름"
               maxLength={30}
               trailing={<PencilIcon width={17} height={17} />}
@@ -181,9 +390,33 @@ export function ScanResultScreen({
           </FormField>
 
           {existing ? (
-            <View style={styles.notice}>
-              <InfoIcon width={16} height={16} />
-              <Text style={styles.noticeText}>{'이미 등록된 구독이에요.\n확인하면 기존 결제 정보를 업데이트해요.'}</Text>
+            <View style={styles.duplicateBox}>
+              <View style={styles.notice}>
+                <InfoIcon width={16} height={16} />
+                <Text style={styles.duplicateTitle}>
+                  {`이미 '${existing.name} ${formatWon(existing.price)}'이 등록되어 있어요.`}
+                </Text>
+              </View>
+              <View style={styles.choiceRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setDuplicateChoice('update')}
+                  style={[styles.choiceBtn, duplicateChoice === 'update' && styles.choiceBtnSelected]}
+                >
+                  <Text style={[styles.choiceBtnText, duplicateChoice === 'update' && styles.choiceBtnTextSelected]}>
+                    기존 구독 업데이트
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setDuplicateChoice('create')}
+                  style={[styles.choiceBtn, duplicateChoice === 'create' && styles.choiceBtnSelected]}
+                >
+                  <Text style={[styles.choiceBtnText, duplicateChoice === 'create' && styles.choiceBtnTextSelected]}>
+                    그래도 새로 등록
+                  </Text>
+                </Pressable>
+              </View>
             </View>
           ) : null}
 
@@ -193,7 +426,13 @@ export function ScanResultScreen({
 
           <Button
             size="md"
-            title={submitting ? '저장 중…' : existing ? '확인하고 업데이트' : '구독 저장'}
+            title={
+              submitting
+                ? '저장 중…'
+                : existing && duplicateChoice === 'update'
+                  ? '확인하고 업데이트'
+                  : '구독 저장'
+            }
             disabled={!canSubmit}
             onPress={submit}
           />
@@ -274,15 +513,154 @@ const styles = StyleSheet.create({
     ...typography.meta,
     color: colors.textSubtle,
   },
+  mixedBox: {
+    gap: spacing.sm,
+    padding: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border ?? colors.backgroundMuted,
+  },
+  mixedTitle: {
+    ...typography.listTitle,
+    color: colors.textTitle,
+  },
+  mixedDesc: {
+    ...typography.captionSm,
+    color: colors.textSubtle,
+  },
+  itemList: {
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: radius.sm,
+    backgroundColor: colors.backgroundMuted,
+  },
+  itemRowSelected: {
+    backgroundColor: colors.primarySoft,
+  },
+  itemRowDisabled: {
+    opacity: 0.45,
+  },
+  radioOuter: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: colors.textSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOuterSelected: {
+    borderColor: colors.primary,
+  },
+  radioDisabled: {
+    borderColor: colors.textSubtle,
+  },
+  radioInner: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: colors.primary,
+  },
+  itemInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  itemName: {
+    ...typography.small,
+    color: colors.textTitle,
+  },
+  itemSubMeta: {
+    ...typography.captionSm,
+    color: colors.textSubtle,
+  },
+  itemTextMuted: {
+    color: colors.textSubtle,
+  },
+  subBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primarySoft,
+  },
+  subBadgeText: {
+    ...typography.captionSm,
+    color: colors.primary,
+  },
+  itemPrice: {
+    ...typography.small,
+    color: colors.textTitle,
+  },
+  unmatchedBox: {
+    gap: spacing.sm,
+    padding: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.danger,
+  },
+  unmatchedTitle: {
+    ...typography.listTitle,
+    color: colors.danger,
+  },
+  unmatchedDetail: {
+    ...typography.captionSm,
+    color: colors.textTitle,
+  },
+  unmatchedDesc: {
+    ...typography.captionSm,
+    color: colors.textSubtle,
+  },
+  duplicateBox: {
+    gap: spacing.sm,
+    padding: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+  },
+  choiceRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  choiceBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.textSubtle,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  choiceBtnSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
+  choiceBtnText: {
+    ...typography.small,
+    color: colors.textTitle,
+    textAlign: 'center',
+  },
+  choiceBtnTextSelected: {
+    color: colors.primary,
+  },
   notice: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: spacing.sm,
   },
-  noticeText: {
-    ...typography.captionSm,
+  duplicateTitle: {
+    ...typography.small,
     flex: 1,
-    color: colors.textSubtle,
+    color: colors.textTitle,
   },
   error: {
     ...typography.small,
