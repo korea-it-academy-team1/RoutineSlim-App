@@ -96,7 +96,7 @@ export default function PartyPostDetailRoute() {
     }
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.ink} />
       </View>
     );
   }
@@ -147,6 +147,6 @@ const styles = StyleSheet.create({
   },
   link: {
     ...typography.captionSmBold,
-    color: colors.primary,
+    color: colors.ink,
   },
 });

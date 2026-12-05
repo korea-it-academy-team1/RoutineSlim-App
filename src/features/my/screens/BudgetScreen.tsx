@@ -3,10 +3,10 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackHeader } from '@/components/common/BackHeader';
-import { Card } from '@/components/common/Card';
+import { WalletCard } from '@/components/common/WalletCard';
 import { Button } from '@/components/ui/Button';
 import { FormField, FormInput } from '@/components/ui/FormField';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
 
 import { LoadState } from '../components/LoadState';
@@ -68,21 +68,22 @@ function BudgetForm({ budget, spent, monthlyTotal, saving, saveError, onSave }: 
 
   // 진행 막대는 저장된 예산 기준 (입력 중인 값은 저장 후 반영)
   const ratio = budget && spent !== null ? spent / budget : null;
+  // 지갑 카드 위라 밝은 색: 여유 초록 / 주의 노랑 / 초과 빨강
   const barColor =
     ratio === null
-      ? colors.primary
+      ? colors.walletBarOk
       : ratio > 1
-        ? colors.danger
+        ? colors.walletBarOver
         : ratio >= WARNING_RATIO
-          ? colors.warning
-          : colors.primary;
+          ? colors.walletBarWarn
+          : colors.walletBarOk;
 
   const setAmount = (value: number) => setText(withComma(value));
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Card style={styles.statusCard}>
+        <WalletCard style={styles.statusCard}>
           <Text style={styles.statusLabel}>이번 달 구독료</Text>
           <Text style={styles.statusAmount}>{spent === null ? '—' : formatWon(spent)}</Text>
           {budget ? (
@@ -103,7 +104,7 @@ function BudgetForm({ budget, spent, monthlyTotal, saving, saveError, onSave }: 
             <Text style={styles.statusMeta}>예산을 정하면 이번 달 구독료와 비교해 보여 드려요.</Text>
           )}
           <Text style={styles.statusNote}>이미 결제한 금액과 이번 달에 남은 결제 예정 금액을 합친 값이에요.</Text>
-        </Card>
+        </WalletCard>
 
         <FormField label="월 예산">
           <FormInput
@@ -156,7 +157,6 @@ function BudgetForm({ budget, spent, monthlyTotal, saving, saveError, onSave }: 
             title="예산 해제"
             disabled={saving}
             onPress={() => onSave(null)}
-            titleStyle={styles.secondaryTitle}
           />
         ) : null}
       </ScrollView>
@@ -183,18 +183,20 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   statusLabel: {
-    ...typography.listTitle,
-    color: colors.textSubtle,
+    ...typography.body14Regular,
+    color: colors.onWallet,
   },
   statusAmount: {
-    ...typography.amountLg,
-    color: colors.textTitle,
+    ...typography.amountXL,
+    letterSpacing: -0.8,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
   track: {
     height: 10,
     overflow: 'hidden',
     borderRadius: radius.pill,
-    backgroundColor: colors.usageEmpty,
+    backgroundColor: colors.walletTrack,
   },
   bar: {
     height: '100%',
@@ -207,14 +209,14 @@ const styles = StyleSheet.create({
   },
   statusMeta: {
     ...typography.captionSm,
-    color: colors.textSubtle,
+    color: colors.onWallet,
   },
   statusMetaBold: {
     ...typography.captionSmBold,
   },
   statusNote: {
     ...typography.meta,
-    color: colors.textMuted,
+    color: colors.onWalletMuted,
   },
   unit: {
     ...typography.formInput,
@@ -238,24 +240,24 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.white,
   },
+  // 선택: 지갑과 같은 짙은 색
   chipSelected: {
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.walletBottom,
+    backgroundColor: colors.walletBottom,
   },
   chipText: {
     ...typography.caption12Medium,
     color: colors.textBody,
   },
   chipTextSelected: {
-    fontWeight: '700',
-    color: colors.primaryStrong,
+    fontFamily: fonts.bold,
+    color: colors.white,
   },
   recommend: {
     gap: spacing.xs,
     padding: spacing.lg,
     borderRadius: radius.xl,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   recommendTitle: {
     ...typography.infoTitle,
@@ -272,8 +274,5 @@ const styles = StyleSheet.create({
   },
   spacer: {
     flex: 1,
-  },
-  secondaryTitle: {
-    color: colors.primary,
   },
 });

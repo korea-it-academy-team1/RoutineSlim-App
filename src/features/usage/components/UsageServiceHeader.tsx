@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { ServiceLogoView } from '@/features/subscription/components/ServiceLogoView';
 import type { Subscription } from '@/features/subscription/types';
-import { colors, spacing, typography } from '@/theme';
+import { colors, fonts, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
 
 type UsageServiceHeaderProps = {
@@ -50,10 +50,10 @@ const styles = StyleSheet.create({
   },
   price: {
     ...typography.cardTitle,
-    fontWeight: '500',
+    fontFamily: fonts.medium,
     color: colors.textTitle,
   },
   priceBold: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
 });

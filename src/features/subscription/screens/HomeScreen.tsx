@@ -3,13 +3,15 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BellIcon from '@/assets/icons/bell.svg';
+import ChevronRightInk from '@/assets/icons/chevron-right-ink.svg';
 import PlusIcon from '@/assets/icons/plus.svg';
 import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { EmptyState } from '@/components/common/EmptyState';
+import { Button } from '@/components/ui/Button';
 import { FAB_CONTENT_INSET, FloatingActionButton } from '@/components/ui/FloatingActionButton';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 
 import { MonthlySummaryCard } from '../components/MonthlySummaryCard';
 import { SubscriptionRow } from '../components/SubscriptionRow';
@@ -49,7 +51,12 @@ export function HomeScreen({
       <PageHeader
         title="루틴슬림"
         right={
-          <Pressable accessibilityRole="button" accessibilityLabel="알림" hitSlop={8} onPress={onPressNotifications}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="알림"
+            onPress={onPressNotifications}
+            style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
+          >
             <BellIcon width={22} height={22} />
           </Pressable>
         }
@@ -73,7 +80,7 @@ export function HomeScreen({
 
           {!summary ? (
             loading ? (
-              <ActivityIndicator color={colors.primary} style={styles.loader} />
+              <ActivityIndicator color={colors.ink} style={styles.loader} />
             ) : null
           ) : (
             <>
@@ -95,16 +102,20 @@ export function HomeScreen({
                       <View style={styles.divider} />
                     </>
                   ) : (
-                    summary.upcoming.map(({ subscription, dDay }) => (
+                    summary.upcoming.map(({ subscription }) => (
                       <Fragment key={subscription.id}>
-                        <SubscriptionRow subscription={subscription} badge={dDay === 0 ? 'D-Day' : `D-${dDay}`} />
+                        <SubscriptionRow subscription={subscription} showDDay />
                         <View style={styles.divider} />
                       </Fragment>
                     ))
                   )}
-                  <Pressable accessibilityRole="button" onPress={onPressComparison} style={styles.comparisonCta}>
-                    <Text style={styles.comparisonCtaText}>해지하면 얼마나 아낄까?</Text>
-                  </Pressable>
+                  <Button
+                    size="md"
+                    variant="secondary"
+                    title="해지하면 얼마나 아낄까?"
+                    trailingIcon={<ChevronRightInk width={16} height={16} />}
+                    onPress={onPressComparison}
+                  />
                 </Card>
               </View>
 
@@ -121,7 +132,7 @@ export function HomeScreen({
                     summary.myList.map((subscription, index) => (
                       <Fragment key={subscription.id}>
                         {index > 0 ? <View style={styles.divider} /> : null}
-                        <SubscriptionRow subscription={subscription} />
+                        <SubscriptionRow subscription={subscription} showDDay />
                       </Fragment>
                     ))
                   )}
@@ -156,7 +167,19 @@ const styles = StyleSheet.create({
     paddingBottom: FAB_CONTENT_INSET,
   },
   section: {
-    gap: 10,
+    gap: spacing.md,
+  },
+  // 터치 영역 44 — 오른쪽 여백만큼 안쪽으로 당겨 아이콘 위치는 그대로
+  iconButton: {
+    width: 44,
+    height: 44,
+    marginRight: -11,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconButtonPressed: {
+    backgroundColor: colors.surfaceButton,
   },
   loader: {
     marginTop: spacing.xxl,
@@ -170,26 +193,11 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   myCard: {
-    padding: 14,
-    gap: 10,
+    padding: spacing.lg,
+    gap: spacing.md,
   },
   divider: {
     height: 1,
     backgroundColor: colors.divider,
-  },
-  comparisonCta: {
-    marginTop: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.ctaAccent,
-    borderRadius: radius.pill,
-    backgroundColor: colors.ctaDark,
-  },
-  comparisonCtaText: {
-    ...typography.captionSmBold,
-    color: colors.ctaAccent,
   },
 });

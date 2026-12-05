@@ -8,6 +8,7 @@ import ExpandIcon from '@/assets/icons/expand.svg';
 import InfoIcon from '@/assets/icons/info-primary.svg';
 import PencilIcon from '@/assets/icons/pencil.svg';
 import { BackHeader } from '@/components/common/BackHeader';
+import { getServiceBrand } from '@/features/subscription/serviceBrands';
 import { OptionSheet } from '@/components/common/OptionSheet';
 import { Button } from '@/components/ui/Button';
 import { FormField, FormInput, FormSelect } from '@/components/ui/FormField';
@@ -47,7 +48,7 @@ const CATEGORY_OPTIONS = CATEGORY_ORDER.map((c) => ({ value: c, label: CATEGORY_
 
 /** 등록된 구독이 아니면 서비스 이름 첫 글자로 로고를 대신한다 */
 function fallbackLogo(name: string): ServiceLogo {
-  return { kind: 'text', text: name.trim().charAt(0), color: colors.primary, fontSize: 20, background: colors.primarySoft };
+  return getServiceBrand(name.trim()).logo;
 }
 
 function getItemDisplayName(item: ScanResultItem): string {
@@ -576,7 +577,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundMuted,
   },
   itemRowSelected: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   itemRowDisabled: {
     opacity: 0.45,
@@ -591,7 +592,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioOuterSelected: {
-    borderColor: colors.primary,
+    borderColor: colors.walletBottom,
   },
   radioDisabled: {
     borderColor: colors.textSubtle,
@@ -600,7 +601,7 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 5,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.walletBottom,
   },
   itemInfo: {
     flex: 1,
@@ -621,11 +622,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: radius.sm,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   subBadgeText: {
     ...typography.captionSm,
-    color: colors.primary,
+    color: colors.textSecondary,
   },
   itemPrice: {
     ...typography.small,
@@ -673,9 +674,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // 선택: 지갑과 같은 짙은 색
   choiceBtnSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.walletBottom,
+    backgroundColor: colors.walletBottom,
   },
   choiceBtnText: {
     ...typography.small,
@@ -683,7 +685,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   choiceBtnTextSelected: {
-    color: colors.primary,
+    color: colors.white,
   },
   notice: {
     flexDirection: 'row',

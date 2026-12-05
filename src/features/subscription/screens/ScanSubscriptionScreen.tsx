@@ -1,7 +1,7 @@
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import CameraIcon from '@/assets/icons/camera-primary.svg';
+import CameraIcon from '@/assets/icons/camera-ink.svg';
 import ImageIcon from '@/assets/icons/image.svg';
 import LightbulbIcon from '@/assets/icons/lightbulb.svg';
 import { BackHeader } from '@/components/common/BackHeader';
@@ -40,7 +40,7 @@ export function ScanSubscriptionScreen({
 
         {scanning ? (
           <View style={styles.scanning}>
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.ink} />
             <Text style={styles.scanningText}>영수증을 읽고 있어요…</Text>
           </View>
         ) : (
@@ -73,7 +73,6 @@ export function ScanSubscriptionScreen({
           icon={<CameraIcon width={20} height={20} />}
           disabled={scanning}
           onPress={onTakePhoto}
-          titleStyle={styles.secondaryTitle}
         />
       </ScrollView>
     </SafeAreaView>
@@ -137,8 +136,5 @@ const styles = StyleSheet.create({
   },
   spacer: {
     flex: 1,
-  },
-  secondaryTitle: {
-    color: colors.primary,
   },
 });

@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
   action: {
     ...typography.label,
     marginTop: spacing.xs,
-    color: colors.primary,
+    color: colors.ink,
   },
 });

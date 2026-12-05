@@ -2,7 +2,7 @@ import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import ChevronRight from '@/assets/icons/chevron-right-light.svg';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 type SettingsSectionProps = {
   title: string;
@@ -59,28 +59,28 @@ export function SettingsRow({ icon, title, subtitle, value, accessory, onPress }
 
 const styles = StyleSheet.create({
   section: {
-    gap: 9,
+    gap: spacing.sm,
   },
   sectionTitle: {
     ...typography.label,
     paddingLeft: spacing.xs,
-    color: colors.textMuted,
+    color: colors.textSecondary,
   },
   card: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 18,
+    borderRadius: radius.xl,
     backgroundColor: colors.white,
     overflow: 'hidden',
+    ...shadows.card,
   },
   divider: {
     height: 1,
-    marginLeft: 52,
+    marginLeft: 63,
     marginRight: spacing.lg,
-    backgroundColor: colors.border,
+    backgroundColor: colors.divider,
   },
   row: {
-    height: 56,
+    minHeight: 56,
+    paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -93,10 +93,10 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 36,
     height: 36,
-    borderRadius: 11,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   texts: {
     flex: 1,
@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
   },
   value: {
     ...typography.caption,
-    color: colors.textMuted,
+    color: colors.textSecondary,
+    fontVariant: ['tabular-nums'],
   },
 });

@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   commentSubmit: {
     ...typography.label14,
-    color: colors.primary,
+    color: colors.ink,
   },
   commentSubmitDisabled: {
     color: colors.textPlaceholder,

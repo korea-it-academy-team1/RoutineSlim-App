@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   trackOn: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.walletBottom,
   },
   trackOff: {
     backgroundColor: colors.border,

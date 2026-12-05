@@ -12,7 +12,7 @@ import InfoIcon from '@/assets/icons/menu/info.svg';
 import ListIcon from '@/assets/icons/menu/list.svg';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SettingsRow, SettingsSection } from '@/components/common/SettingsList';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 
 import { ProfileCard } from '../components/ProfileCard';
 import { SavingsReportCard } from '../components/SavingsReportCard';
@@ -213,14 +213,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundMuted,
   },
   content: {
-    gap: 14,
+    gap: spacing.lg,
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
   },
   sections: {
-    gap: 17,
-    marginTop: 3,
+    gap: spacing.xl,
+    marginTop: spacing.xs,
   },
   symbolIcon: {
     width: 17.8,
@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   symbolText: {
-    fontWeight: '700',
-    color: colors.primary,
+    fontFamily: fonts.bold,
+    color: colors.ink,
   },
   errorRow: {
     flexDirection: 'row',
@@ -253,16 +253,14 @@ const styles = StyleSheet.create({
   },
   logout: {
     height: 52,
-    marginTop: 14,
+    marginTop: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
-    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceButton,
   },
   logoutPressed: {
-    backgroundColor: colors.backgroundMuted,
+    backgroundColor: colors.surfaceButtonPressed,
   },
   logoutText: {
     ...typography.settingsTitle,

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import ProfileUserIcon from '@/assets/icons/profile-user.svg';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 type ProfileCardProps = {
   name: string;
@@ -15,7 +15,7 @@ export function ProfileCard({ name, email, slimDays, onPressEdit }: ProfileCardP
     <View style={styles.card}>
       <View style={styles.profile}>
         <View style={styles.avatar}>
-          <ProfileUserIcon width={17.8} height={19} />
+          <ProfileUserIcon width={20.6} height={22} />
         </View>
         <View style={styles.texts}>
           <Text style={styles.name}>{name}</Text>
@@ -40,19 +40,16 @@ export function ProfileCard({ name, email, slimDays, onPressEdit }: ProfileCardP
 
 const styles = StyleSheet.create({
   card: {
-    gap: spacing.xs,
-    paddingTop: 11,
-    paddingBottom: spacing.md,
-    paddingHorizontal: 15,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl + 4,
+    gap: 14,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
     backgroundColor: colors.white,
+    ...shadows.card,
   },
   profile: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: 14,
   },
   avatar: {
     width: 52,
@@ -60,7 +57,7 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   texts: {
     flex: 1,
@@ -68,39 +65,39 @@ const styles = StyleSheet.create({
   },
   name: {
     ...typography.profileName,
+    fontSize: 18,
+    lineHeight: 24,
     color: colors.textPrimary,
   },
   email: {
-    ...typography.bodySm,
-    color: colors.textMuted,
+    ...typography.body13,
+    color: colors.textSecondary,
   },
   badge: {
     alignSelf: 'flex-start',
     height: 24,
-    marginTop: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.sm,
     justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceButton,
   },
   badgeText: {
-    ...typography.badge,
-    color: colors.primary,
+    ...typography.caption12Bold,
+    color: colors.textSecondary,
   },
+  // 보조 버튼 (연회색, Button secondary 와 같은 색)
   editButton: {
-    height: 33,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    backgroundColor: colors.white,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceButton,
   },
   pressed: {
-    backgroundColor: colors.backgroundMuted,
+    backgroundColor: colors.surfaceButtonPressed,
   },
   editText: {
-    ...typography.label,
-    color: colors.textLabel,
+    ...typography.label14,
+    color: colors.ink,
   },
 });

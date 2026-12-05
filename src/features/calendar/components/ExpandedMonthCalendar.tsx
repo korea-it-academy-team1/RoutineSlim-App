@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Subscription } from '@/features/subscription/types';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 import type { DateKey } from '@/utils/date';
 
 import { buildMonthGrid, type CalendarDay } from '../utils/buildMonthGrid';
@@ -160,15 +160,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // 오늘은 짙은 원 (보라는 고른 날에만)
   dateToday: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.ink,
   },
   dateText: {
     ...typography.captionSmBold,
     color: colors.textPrimary,
   },
   dateOutside: {
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     color: colors.textOutside,
   },
   dateTextToday: {

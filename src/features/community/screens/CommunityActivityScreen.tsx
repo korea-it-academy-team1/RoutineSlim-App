@@ -62,7 +62,7 @@ export function CommunityActivityScreen({
         />
       );
     }
-    if (posts === null) return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+    if (posts === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
     if (posts.length === 0) {
       return (
         <EmptyState

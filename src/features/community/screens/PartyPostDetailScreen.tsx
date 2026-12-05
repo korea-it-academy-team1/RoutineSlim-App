@@ -6,6 +6,7 @@ import UserPlusIcon from '@/assets/icons/user-plus.svg';
 import { BackHeader } from '@/components/common/BackHeader';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/ui/Badge';
+import { getServiceBrand } from '@/features/subscription/serviceBrands';
 import { Button } from '@/components/ui/Button';
 import { ServiceLogoView } from '@/features/subscription/components/ServiceLogoView';
 import { colors, spacing, typography } from '@/theme';
@@ -119,7 +120,7 @@ export function PartyPostDetailScreen({
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.intro}>
             <View style={styles.tags}>
-              <Badge label={post.serviceName} />
+              <Badge label={post.serviceName} palette={{ background: getServiceBrand(post.serviceName).accent.soft, text: colors.textPrimary }} />
               <Badge label={recruiting ? '모집 중' : '모집 완료'} tone={recruiting ? 'positive' : 'neutral'} />
             </View>
             <Text style={styles.title}>{post.title}</Text>

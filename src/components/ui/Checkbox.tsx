@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxChecked: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.walletBottom,
   },
   boxUnchecked: {
     borderWidth: 1.5,

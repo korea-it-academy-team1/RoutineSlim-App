@@ -35,7 +35,7 @@ export function UsageLoadGate({ title, ready, errorMessage, onRetry, onBack, chi
             onPressAction={onRetry}
           />
         ) : (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.ink} />
         )}
       </View>
     </SafeAreaView>

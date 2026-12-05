@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Card } from '@/components/common/Card';
+import { WalletCard } from '@/components/common/WalletCard';
 import { Badge } from '@/components/ui/Badge';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
@@ -22,10 +22,11 @@ type MonthlySummaryCardProps = {
   onPressBudget?: () => void;
 };
 
-const LEVEL_COLOR: Record<BudgetLevel, { bar: string; text: string; soft: string }> = {
-  ok: { bar: colors.primary, text: colors.textSubtle, soft: colors.primarySoft },
-  warn: { bar: colors.warning, text: colors.warning, soft: colors.warningSoft },
-  over: { bar: colors.danger, text: colors.danger, soft: colors.dangerSoft },
+// 지갑 카드 위라 밝은 색: 여유 초록 / 주의 노랑 / 초과 빨강 (월 예산 화면과 같은 색)
+const LEVEL_COLOR: Record<BudgetLevel, string> = {
+  ok: colors.walletBarOk,
+  warn: colors.walletBarWarn,
+  over: colors.walletBarOver,
 };
 
 function budgetMessage(status: BudgetStatus) {
@@ -34,6 +35,7 @@ function budgetMessage(status: BudgetStatus) {
   return `예산이 ${formatWon(status.remaining)} 남았어요.`;
 }
 
+/** 홈 상단 이번 달 총 구독료 — 박음질 테두리가 있는 지갑 모양 카드 */
 export function MonthlySummaryCard({
   month,
   totalPrice,
@@ -42,19 +44,19 @@ export function MonthlySummaryCard({
   budget,
   onPressBudget,
 }: MonthlySummaryCardProps) {
-  const level = budget ? LEVEL_COLOR[budget.level] : null;
+  const levelColor = budget ? LEVEL_COLOR[budget.level] : null;
   const percent = budget ? Math.round(budget.ratio * 100) : 0;
 
   return (
-    <Card style={styles.card}>
+    <WalletCard style={styles.wallet}>
       <View style={styles.heading}>
         <Text style={styles.headingText}>{`${month}월 총 구독료`}</Text>
-        <Badge label={`이용 중 ${activeCount}개`} />
+        <Badge label={`이용 중 ${activeCount}개`} tone="onWallet" />
       </View>
       <Text style={styles.total}>{formatWon(totalPrice)}</Text>
       <Text style={styles.description}>{description}</Text>
 
-      {budget && level ? (
+      {budget && levelColor ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`월 예산 ${formatWon(budget.budget)} 중 ${percent}% 사용. 예산 수정`}
@@ -63,29 +65,34 @@ export function MonthlySummaryCard({
         >
           <View style={styles.budgetRow}>
             <Text style={styles.budgetLabel}>{`월 예산 ${formatWon(budget.budget)}`}</Text>
-            <Text style={[styles.budgetPercent, { color: level.text }]}>{`${percent}%`}</Text>
+            <Text style={[styles.budgetPercent, { color: levelColor }]}>{`${percent}%`}</Text>
           </View>
           <View
             style={styles.track}
             accessibilityRole="progressbar"
             accessibilityValue={{ min: 0, max: 100, now: Math.min(percent, 100) }}
           >
-            <View style={[styles.fill, { width: `${Math.min(percent, 100)}%`, backgroundColor: level.bar }]} />
+            <View style={[styles.fill, { width: `${Math.min(percent, 100)}%`, backgroundColor: levelColor }]} />
           </View>
-          <Text style={[styles.budgetMessage, { color: level.text }]}>{budgetMessage(budget)}</Text>
+          <Text style={[styles.budgetMessage, budget.level !== 'ok' && { color: levelColor }]}>
+            {budgetMessage(budget)}
+          </Text>
         </Pressable>
       ) : budget === null ? (
         <Pressable accessibilityRole="button" onPress={onPressBudget} style={styles.setBudget}>
           <Text style={styles.setBudgetText}>월 예산을 정하면 남은 금액과 초과 여부를 알려드려요 ›</Text>
         </Pressable>
       ) : null}
-    </Card>
+    </WalletCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  wallet: {
     gap: spacing.sm,
+    paddingTop: 26,
+    paddingHorizontal: 26,
+    paddingBottom: spacing.xxl,
   },
   heading: {
     flexDirection: 'row',
@@ -93,23 +100,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headingText: {
-    ...typography.caption,
-    color: colors.textSubtle,
+    ...typography.body14Regular,
+    color: colors.onWallet,
   },
   total: {
     ...typography.amountXL,
-    color: colors.primary,
+    letterSpacing: -0.8,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
   description: {
-    ...typography.captionSm,
-    color: colors.textSubtle,
+    ...typography.caption,
+    color: colors.onWallet,
   },
+  // 예산 줄: 지갑 안에서 박음질 대신 옅은 구분선으로 나눈다
   budget: {
     gap: 6,
     marginTop: spacing.xs,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.divider,
+    borderTopColor: colors.onWalletChip,
   },
   budgetRow: {
     flexDirection: 'row',
@@ -118,7 +128,7 @@ const styles = StyleSheet.create({
   },
   budgetLabel: {
     ...typography.captionSm,
-    color: colors.textSubtle,
+    color: colors.onWallet,
   },
   budgetPercent: {
     ...typography.captionSmBold,
@@ -127,7 +137,7 @@ const styles = StyleSheet.create({
   track: {
     height: 8,
     borderRadius: radius.pill,
-    backgroundColor: colors.backgroundMuted,
+    backgroundColor: colors.walletTrack,
     overflow: 'hidden',
   },
   fill: {
@@ -136,15 +146,16 @@ const styles = StyleSheet.create({
   },
   budgetMessage: {
     ...typography.captionSm,
+    color: colors.onWallet,
   },
   setBudget: {
     marginTop: spacing.xs,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.divider,
+    borderTopColor: colors.onWalletChip,
   },
   setBudgetText: {
     ...typography.captionSm,
-    color: colors.primary,
+    color: colors.white,
   },
 });

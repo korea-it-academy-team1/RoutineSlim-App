@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import CheckIcon from '@/assets/icons/check-primary.svg';
+import CheckIcon from '@/assets/icons/check-white.svg';
 import { ServiceLogoView } from '@/features/subscription/components/ServiceLogoView';
 import type { Subscription } from '@/features/subscription/types';
 import { colors, radius, spacing, typography } from '@/theme';
@@ -59,12 +59,14 @@ export function CleanupChoiceCard({
                   style={[styles.option, isSelected && styles.optionSelected]}
                 >
                   <View style={styles.optionLabelRow}>
-                    <Text style={styles.optionLabel} numberOfLines={1}>
+                    <Text style={[styles.optionLabel, isSelected && styles.textOnSelected]} numberOfLines={1}>
                       {choice.label}
                     </Text>
                     {isSelected ? <CheckIcon width={16} height={16} /> : null}
                   </View>
-                  <Text style={styles.optionDescription}>{choice.description}</Text>
+                  <Text style={[styles.optionDescription, isSelected && styles.subTextOnSelected]}>
+                    {choice.description}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -134,10 +136,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.white,
   },
+  // 선택: 지갑과 같은 짙은 색 + 흰 글자
   optionSelected: {
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.walletBottom,
+    backgroundColor: colors.walletBottom,
+  },
+  textOnSelected: {
+    color: colors.white,
+  },
+  subTextOnSelected: {
+    color: colors.onWallet,
   },
   // 옵션 칸과 같은 여백·테두리 폭을 가져야 flex 분배 결과가 반 칸으로 맞는다
   optionSpacer: {

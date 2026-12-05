@@ -72,7 +72,7 @@ export function CommunityScreen({
         />
       );
     }
-    if (posts === null) return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+    if (posts === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
     if (searchedKeyword.trim()) {
       return <Text style={styles.empty}>{`'${searchedKeyword.trim()}' 검색 결과가 없어요`}</Text>;
     }
@@ -87,8 +87,8 @@ export function CommunityScreen({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={searchOpen ? '검색 닫기' : '검색'}
-            hitSlop={8}
             onPress={searchOpen ? onCloseSearch : onPressSearch}
+            style={styles.iconButton}
           >
             <SearchIcon width={22} height={22} />
           </Pressable>
@@ -128,17 +128,12 @@ export function CommunityScreen({
               <SegmentedControl options={BOARD_OPTIONS} value={board} onChange={onChangeBoard} />
               {isParty ? (
                 <View style={styles.filters}>
-                  <Pressable
-                    accessibilityRole="button"
-                    hitSlop={8}
-                    onPress={onPressServiceFilter}
-                    style={styles.serviceFilter}
-                  >
+                  <Pressable accessibilityRole="button" onPress={onPressServiceFilter} style={styles.serviceFilter}>
                     <Text style={styles.serviceFilterText}>전체 서비스</Text>
                     <ChevronDownIcon width={14} height={14} />
                   </Pressable>
-                  <Pressable accessibilityRole="button" hitSlop={8} onPress={onPressSort}>
-                    <Text style={styles.sort}>최신순 ↓</Text>
+                  <Pressable accessibilityRole="button" onPress={onPressSort} style={styles.sortButton}>
+                    <Text style={styles.sort}>최신순</Text>
                   </Pressable>
                 </View>
               ) : null}
@@ -176,6 +171,15 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
   },
+  // 검색 아이콘 터치 영역 44 (헤더 오른쪽 여백에 맞춰 안쪽으로 당긴다)
+  iconButton: {
+    width: 44,
+    height: 44,
+    marginRight: -11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+  },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -206,13 +210,13 @@ const styles = StyleSheet.create({
     color: colors.textSubtle,
   },
   content: {
-    paddingTop: 6,
+    paddingTop: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingBottom: FAB_CONTENT_INSET,
   },
   header: {
-    gap: 10,
-    marginBottom: 10,
+    gap: spacing.sm,
+    marginBottom: spacing.xs,
   },
   filters: {
     flexDirection: 'row',
@@ -220,20 +224,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   serviceFilter: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: spacing.xs,
   },
   serviceFilterText: {
-    ...typography.captionSmBold,
+    ...typography.label14,
     color: colors.textTitle,
   },
+  sortButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+  },
   sort: {
-    ...typography.meta,
-    color: colors.textSubtle,
+    ...typography.body13Medium,
+    color: colors.textSecondary,
   },
   separator: {
-    height: 10,
+    height: spacing.md,
   },
   loading: {
     paddingVertical: 48,

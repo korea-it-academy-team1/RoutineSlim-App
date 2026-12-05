@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CATEGORY_META } from '@/features/subscription/categories';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
 
 import type { CategoryChange } from '../utils/compareCleanup';
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     color: colors.textBody,
   },
   after: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textTitle,
   },
   afterZero: {
@@ -78,8 +78,9 @@ const styles = StyleSheet.create({
   barBefore: {
     backgroundColor: colors.barBefore,
   },
+  // 정리 후: 지갑과 같은 짙은 색 (지금은 연회색)
   barAfter: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.walletBottom,
   },
   barNone: {
     width: '100%',

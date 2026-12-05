@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   rowPressed: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   rowName: {
     ...typography.small,
