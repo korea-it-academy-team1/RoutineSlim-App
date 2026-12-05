@@ -367,16 +367,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
   },
+  // 선택: 지갑과 같은 짙은 색
   choiceBtnSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.walletBottom,
+    backgroundColor: colors.walletBottom,
   },
   choiceBtnText: {
     ...typography.small,
     color: colors.textTitle,
   },
   choiceBtnTextSelected: {
-    color: colors.primary,
+    color: colors.white,
   },
   error: {
     ...typography.small,

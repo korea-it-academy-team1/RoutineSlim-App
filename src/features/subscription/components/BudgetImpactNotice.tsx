@@ -37,7 +37,7 @@ export function BudgetImpactNotice({ monthlyBudget, subscriptions, price, cycle,
       ? { bg: colors.dangerSoft, fg: colors.danger }
       : after.level === 'warn'
         ? { bg: colors.warningSoft, fg: colors.warning }
-        : { bg: colors.primarySoft, fg: colors.primary };
+        : { bg: colors.surfaceButton, fg: colors.textPrimary };
 
   const message =
     after.level === 'over'
