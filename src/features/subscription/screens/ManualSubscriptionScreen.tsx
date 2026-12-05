@@ -15,6 +15,7 @@ import { formatWon } from '@/utils/format';
 
 import { CATEGORY_META, CATEGORY_ORDER } from '../categories';
 import { DatePickerSheet } from '../components/DatePickerSheet';
+import { ServiceNameField } from '../components/ServiceNameField';
 import type { Subscription, SubscriptionCategory } from '../types';
 import {
   CYCLE_OPTIONS,
@@ -125,9 +126,16 @@ export function ManualSubscriptionScreen({
             <Badge label="저장 전" />
           </View>
 
-          <FormField label="서비스 이름">
-            <FormInput value={name} onChangeText={setName} placeholder="예: 왓챠" maxLength={30} />
-          </FormField>
+          <ServiceNameField
+            value={name}
+            onChangeText={setName}
+            onSelectService={(service) => {
+              setName(service.name);
+              setCategory(service.category);
+              // 금액을 이미 입력했으면 덮어쓰지 않는다
+              if (service.price && !priceInput) setPriceInput(String(service.price));
+            }}
+          />
 
           <FormField label="카테고리">
             <FormSelect

@@ -16,7 +16,9 @@ import type { DateKey } from '@/utils/date';
 import { formatWon } from '@/utils/format';
 
 import { CATEGORY_META, CATEGORY_ORDER, categoryFromId } from '../categories';
+import { DatePickerSheet } from '../components/DatePickerSheet';
 import { ServiceLogoView } from '../components/ServiceLogoView';
+import { ServiceNameField } from '../components/ServiceNameField';
 import type { ScanResult, ScanResultItem, ServiceLogo, Subscription, SubscriptionCategory } from '../types';
 import {
   CYCLE_OPTIONS,
@@ -108,7 +110,7 @@ export function ScanResultScreen({
   const [priceFocused, setPriceFocused] = useState(false);
   const [cycle, setCycle] = useState<BillingCycle>(result.cycle);
   const [dateInput, setDateInput] = useState(result.nextBillingDate ? formatDateInput(result.nextBillingDate) : '');
-  const [openSheet, setOpenSheet] = useState<'category' | 'cycle' | null>(null);
+  const [openSheet, setOpenSheet] = useState<'category' | 'cycle' | 'date' | null>(null);
 
   const [confirmedAsSubscription, setConfirmedAsSubscription] = useState<boolean>(!isUnmatchedNonSubscription);
   const [duplicateChoice, setDuplicateChoice] = useState<DuplicateChoice | null>(null);
@@ -338,15 +340,16 @@ export function ScanResultScreen({
             </View>
           ) : null}
 
-          <FormField label="서비스 이름">
-            <FormInput
-              value={name}
-              onChangeText={handleChangeName}
-              placeholder="서비스 이름"
-              maxLength={30}
-              trailing={<PencilIcon width={17} height={17} />}
-            />
-          </FormField>
+          <ServiceNameField
+            value={name}
+            onChangeText={handleChangeName}
+            placeholder="서비스 이름"
+            onSelectService={(service) => {
+              handleChangeName(service.name);
+              setCategory(service.category);
+              if (service.price && !priceInput) setPriceInput(String(service.price));
+            }}
+          />
 
           <FormField label="카테고리">
             <FormSelect
@@ -384,7 +387,17 @@ export function ScanResultScreen({
               placeholder="YYYY. MM. DD"
               keyboardType="number-pad"
               maxLength={12}
-              trailing={<CalendarDaysIcon width={17} height={17} />}
+              trailing={
+                // [달력 열기 - 권기쁨] 직접 입력 화면처럼 아이콘을 누르면 달력에서 고른다
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="달력에서 다음 결제일 고르기"
+                  hitSlop={10}
+                  onPress={() => setOpenSheet('date')}
+                >
+                  <CalendarDaysIcon width={17} height={17} />
+                </Pressable>
+              }
               accessibilityLabel="다음 결제일"
             />
           </FormField>
@@ -455,6 +468,14 @@ export function ScanResultScreen({
         onSelect={setCycle}
         onClose={() => setOpenSheet(null)}
       />
+      {openSheet === 'date' ? (
+        <DatePickerSheet
+          title="다음 결제일"
+          value={nextBillingDate}
+          onSelect={(date) => setDateInput(formatDateInput(date))}
+          onClose={() => setOpenSheet(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

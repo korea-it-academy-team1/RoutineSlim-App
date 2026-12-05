@@ -57,6 +57,12 @@ import { useAuthStore } from './authStore';
 type AuthorizedRequestOptions = Omit<NonNullable<Parameters<typeof request>[1]>, 'memberId'>;
 
 export async function authorizedRequest<T>(path: string, options: AuthorizedRequestOptions = {}): Promise<T> {
+  // [새로고침 로그인 유지 - 권기쁨] 웹에서 /home 이 아닌 화면(예: /my/contact)에서 새로고침하면
+  // index.tsx 를 거치지 않아 저장된 로그인을 아직 안 읽은 상태(unknown)다. 그러면 X-Member-Id 없이 가서 400 이 나므로
+  // 먼저 읽는다. restore() 는 이미 확인했으면 아무것도 안 해서 여러 번 불러도 괜찮다.
+  if (useAuthStore.getState().status === 'unknown') {
+    await useAuthStore.getState().restore();
+  }
   const { memberId } = useAuthStore.getState();
   return request<T>(path, { ...options, memberId: memberId ?? undefined });
 }
