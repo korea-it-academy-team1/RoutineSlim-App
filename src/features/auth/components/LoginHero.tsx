@@ -1,151 +1,134 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
-import CardBack from '@/assets/images/login-hero/card-back.svg';
-import CardChip from '@/assets/images/login-hero/card-chip.svg';
-import CardChipLines from '@/assets/images/login-hero/card-chip-lines.svg';
-import CardFront from '@/assets/images/login-hero/card-front.svg';
-import CardStrip from '@/assets/images/login-hero/card-strip.svg';
-import Coin from '@/assets/images/login-hero/coin.svg';
-import CoinRing from '@/assets/images/login-hero/coin-ring.svg';
-import Sparkle from '@/assets/images/login-hero/sparkle.svg';
-import { colors, radius, spacing, typography } from '@/theme';
+import { WalletCard } from '@/components/common/WalletCard';
+import { getServiceBrand } from '@/features/subscription/serviceBrands';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 
 type LoginHeroProps = {
   savingsAmount: string;
 };
 
+/** 지갑에 꽂힌 구독 카드 (장식). 윗줄만 보인다 */
+const TUCKED_CARDS = [
+  { name: '넷플릭스', price: '17,000원', inset: 34, top: 4 },
+  { name: 'iCloud+', price: '1,100원', inset: 24, top: 40 },
+  { name: '스포티파이', price: '10,900원', inset: 14, top: 76 },
+] as const;
+
+/** 카드가 지갑 위로 올라와 보이는 높이 */
+const CARDS_AREA = 120;
+
+/** 로그인 상단 — 구독 카드가 꽂힌 지갑 */
 export function LoginHero({ savingsAmount }: LoginHeroProps) {
   return (
-    <LinearGradient
-      colors={[colors.heroGradientStart, colors.heroGradientEnd]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 0.48, y: 1.52 }}
-      style={styles.container}
-    >
-      <View style={styles.badge}>
-        <View style={styles.badgeDot} />
-        <Text style={styles.badgeText}>구독 관리의 새로운 기준</Text>
+    <View style={styles.container}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
+        {TUCKED_CARDS.map(({ name, price, inset, top }) => (
+          <TuckedCard key={name} name={name} price={price} style={{ left: inset, right: inset, top }} />
+        ))}
       </View>
 
-      <Text style={styles.title}>{'루틴슬림\n로그인'}</Text>
-      <Text style={styles.subtitle}>{`구독 한 번으로 ${savingsAmount}원\n아끼기, 오늘부터.`}</Text>
-
-      {/* 일러스트: Figma 레이어 순서(뒤 카드 → 앞 카드 → 코인 → 반짝이) 유지 */}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <CardBack width={104} height={66} style={styles.cardBack} />
-        <View style={styles.cardFront}>
-          <CardFront width={108} height={68} />
-          <View style={styles.chip}>
-            <CardChip width={22} height={16} />
-            <CardChipLines width={22} height={16} style={StyleSheet.absoluteFill} />
-          </View>
-          <CardStrip width={14} height={6} style={styles.strip} />
-          <Text style={styles.amount}>{savingsAmount}</Text>
-        </View>
-        <View style={styles.coin}>
-          <Coin width={30} height={30} style={StyleSheet.absoluteFill} />
-          <CoinRing width={21.6} height={21.6} style={styles.coinRing} />
-          <Text style={styles.coinSymbol}>₩</Text>
-        </View>
-        <Sparkle width={6} height={6} style={styles.sparkle} />
-      </View>
-    </LinearGradient>
+      <WalletCard style={styles.wallet}>
+        <Text style={styles.brand}>루틴슬림</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          흩어진 구독, 한 지갑에
+        </Text>
+        <Text style={styles.subtitle}>{`로그인하고 이번 달 ${savingsAmount}원을 확인하세요`}</Text>
+      </WalletCard>
+    </View>
   );
+}
+
+function TuckedCard({ name, price, style }: { name: string; price: string; style: { left: number; right: number; top: number } }) {
+  const { logo } = getServiceBrand(name);
+  const dark = isDark(logo.background);
+  const textColor = dark ? colors.white : colors.textPrimary;
+
+  return (
+    <View style={[styles.card, style, { backgroundColor: logo.background }]}>
+      <View style={[styles.mark, { backgroundColor: dark ? colors.onWalletChip : colors.white }]}>
+        {logo.kind === 'text' ? (
+          <Text allowFontScaling={false} style={[styles.markText, { color: logo.color }]}>
+            {logo.text}
+          </Text>
+        ) : (
+          <logo.Icon width={16} height={16} />
+        )}
+      </View>
+      <Text allowFontScaling={false} style={[styles.cardName, { color: textColor }]}>
+        {name}
+      </Text>
+      <Text allowFontScaling={false} style={[styles.cardPrice, { color: textColor }]}>
+        {price}
+      </Text>
+    </View>
+  );
+}
+
+/** 카드 배경이 어두우면 흰 글자 */
+function isDark(hex: string) {
+  const value = parseInt(hex.replace('#', ''), 16);
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
 }
 
 const styles = StyleSheet.create({
   container: {
-    height: 196,
-    borderRadius: radius.xxl,
-    paddingTop: 18,
-    paddingHorizontal: spacing.lg,
-    overflow: 'hidden',
+    paddingTop: CARDS_AREA,
   },
-  badge: {
-    alignSelf: 'flex-start',
-    height: 26,
+  card: {
+    position: 'absolute',
+    height: 96,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingLeft: 10,
-    paddingRight: spacing.md,
-    borderRadius: 13,
-    backgroundColor: colors.white,
+    alignItems: 'flex-start',
+    gap: 10,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: 14,
+    borderRadius: radius.lg,
   },
-  badgeDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primary,
-  },
-  badgeText: {
-    ...typography.badge,
-    color: colors.primary,
-  },
-  title: {
-    ...typography.display,
-    color: colors.textPrimary,
-    marginTop: 13,
-  },
-  subtitle: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: 10,
-  },
-  cardBack: {
-    position: 'absolute',
-    left: 224,
-    top: 60,
-    transform: [{ rotate: '14deg' }],
-  },
-  cardFront: {
-    position: 'absolute',
-    left: 228,
-    top: 66,
-    width: 108,
-    height: 68,
-    transform: [{ rotate: '-10deg' }],
-  },
-  chip: {
-    position: 'absolute',
-    left: 12,
-    top: 12,
-  },
-  strip: {
-    position: 'absolute',
-    left: 12,
-    top: 44,
-  },
-  amount: {
-    ...typography.amount,
-    position: 'absolute',
-    right: spacing.md,
-    top: 41,
-    color: colors.primary,
-  },
-  coin: {
-    position: 'absolute',
-    left: 303,
-    top: 21,
-    width: 30,
-    height: 30,
+  mark: {
+    width: 26,
+    height: 26,
+    borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  coinRing: {
-    position: 'absolute',
-    left: 4.2,
-    top: 4.2,
+  markText: {
+    fontSize: 14,
+    fontFamily: fonts.bold,
   },
-  coinSymbol: {
-    ...typography.label,
-    fontSize: 12,
+  cardName: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 26,
+    fontFamily: fonts.semibold,
+  },
+  cardPrice: {
+    fontSize: 14,
+    lineHeight: 26,
+    fontFamily: fonts.bold,
+    fontVariant: ['tabular-nums'],
+  },
+  wallet: {
+    gap: 6,
+    paddingBottom: spacing.xxl,
+  },
+  brand: {
+    ...typography.body13Medium,
+    color: colors.onWallet,
+  },
+  title: {
+    ...typography.headline,
+    fontSize: 24,
+    lineHeight: 32,
+    letterSpacing: -0.5,
     color: colors.white,
   },
-  sparkle: {
-    position: 'absolute',
-    left: 239,
-    top: 47,
+  subtitle: {
+    ...typography.body14Regular,
+    color: colors.onWallet,
+    fontVariant: ['tabular-nums'],
   },
 });

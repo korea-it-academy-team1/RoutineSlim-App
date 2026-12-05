@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import ChevronRight from '@/assets/icons/chevron-right.svg';
-import FaceId from '@/assets/icons/face-id.svg';
+import ChevronRight from '@/assets/icons/chevron-right-light.svg';
+import FaceId from '@/assets/icons/face-id-ink.svg';
 import { colors, radius, spacing, typography } from '@/theme';
 
 type BiometricLoginCardProps = {
@@ -28,27 +28,24 @@ export function BiometricLoginCard({ onPress }: BiometricLoginCardProps) {
 }
 
 const styles = StyleSheet.create({
+  // 무채색 카드 (브랜드 색이 아닌 보조 로그인 방법)
   container: {
-    height: 64,
+    height: 60,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingLeft: 15,
-    paddingRight: 17,
-    borderWidth: 1,
-    borderColor: colors.successBorder,
-    borderRadius: radius.xl,
-    backgroundColor: colors.successSurface,
+    paddingLeft: 10,
+    paddingRight: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.backgroundMuted,
   },
   pressed: {
-    opacity: 0.85,
+    backgroundColor: colors.surfaceButtonPressed,
   },
   iconBox: {
     width: 40,
     height: 40,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.successIconBorder,
+    borderRadius: 10,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
@@ -58,11 +55,11 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   title: {
-    ...typography.titleSm,
+    ...typography.cardTitle,
     color: colors.textPrimary,
   },
   description: {
-    ...typography.tiny,
-    color: colors.textMuted,
+    ...typography.caption12,
+    color: colors.textSecondary,
   },
 });

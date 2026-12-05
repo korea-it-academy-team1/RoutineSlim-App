@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 
 import KakaoBubble from '@/assets/icons/kakao-bubble.svg';
 import KakaoBubbleTail from '@/assets/icons/kakao-bubble-tail.svg';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, typography } from '@/theme';
 
 export type SocialProvider = 'naver' | 'kakao' | 'google';
 
@@ -53,17 +53,18 @@ function SocialButton({ label, style, onPress, children }: SocialButtonProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: spacing.lg,
+    gap: 10,
   },
   button: {
     flex: 1,
-    height: 52,
-    borderRadius: radius.lg,
+    height: 48,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: {
     opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
   naver: {
     backgroundColor: colors.naver,

@@ -69,8 +69,8 @@ export function LoginScreen({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
-                hitSlop={8}
                 onPress={() => setShowPassword((v) => !v)}
+                style={styles.eyeButton}
               >
                 <EyeIcon width={19.7} height={9.95} />
               </Pressable>
@@ -80,7 +80,7 @@ export function LoginScreen({
 
         <View style={styles.optionsRow}>
           <Checkbox label="로그인 상태 유지" checked={keepLoggedIn} onChange={setKeepLoggedIn} />
-          <Pressable accessibilityRole="link" hitSlop={8} onPress={onResetPassword}>
+          <Pressable accessibilityRole="link" onPress={onResetPassword} style={styles.textButton}>
             <Text style={styles.resetPassword}>비밀번호 재설정</Text>
           </Pressable>
         </View>
@@ -112,7 +112,7 @@ export function LoginScreen({
 
         <View style={styles.signUpRow}>
           <Text style={styles.signUpPrompt}>아직 회원이 아니신가요?</Text>
-          <Pressable accessibilityRole="link" hitSlop={8} onPress={onSignUp}>
+          <Pressable accessibilityRole="link" onPress={onSignUp} style={styles.textButton}>
             <Text style={styles.signUpLink}>회원가입</Text>
           </Pressable>
         </View>
@@ -127,24 +127,36 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    paddingTop: 9,
+    paddingTop: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
   },
   form: {
-    marginTop: 19,
-    gap: 13,
+    marginTop: spacing.xxl,
+    gap: spacing.lg,
+  },
+  // 비밀번호 보기 아이콘 터치 영역 44 (입력칸 오른쪽 여백만큼 바깥으로)
+  eyeButton: {
+    width: 44,
+    height: 44,
+    marginRight: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   optionsRow: {
-    marginTop: 14,
-    paddingHorizontal: spacing.xs,
+    minHeight: 44,
+    marginTop: spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  textButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+  },
   resetPassword: {
-    ...typography.caption,
-    color: colors.textMuted,
+    ...typography.body13Medium,
+    color: colors.textSecondary,
   },
   error: {
     ...typography.caption,
@@ -152,41 +164,41 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   loginButton: {
-    marginTop: spacing.lg,
+    marginTop: spacing.sm,
   },
   divider: {
-    marginTop: 22,
-    marginBottom: 15,
+    marginTop: spacing.xl,
+    marginBottom: 14,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: colors.border,
+    backgroundColor: colors.divider,
   },
   dividerText: {
-    ...typography.small,
-    color: colors.textMuted,
-    width: 118,
-    textAlign: 'center',
+    ...typography.caption12Medium,
+    color: colors.textSecondary,
   },
   biometric: {
-    marginTop: spacing.xl,
+    marginTop: spacing.md,
   },
   signUpRow: {
-    marginTop: 30,
+    marginTop: 14,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   signUpPrompt: {
-    ...typography.body,
-    color: colors.textMuted,
+    ...typography.body14Regular,
+    color: colors.textSecondary,
   },
   signUpLink: {
-    ...typography.bodyBold,
+    ...typography.label14,
     color: colors.ink,
+    textDecorationLine: 'underline',
   },
 });

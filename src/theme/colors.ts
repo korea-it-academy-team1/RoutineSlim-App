@@ -56,12 +56,10 @@ export const colors = {
   pageDotInactive: '#D5D8E8',
   savingBadge: '#BFF5D8',
   savingBadgeText: '#0B6B43',
-  dividerOnPrimary: 'rgba(255, 255, 255, 0.25)',
   warning: '#8A4A00',
   warningSoft: '#FFF4E5',
   gridLine: '#EFF0F6',
   textOutside: '#C9CCDA',
-  reportOnPrimary: '#DADBFA',
 
   positive: '#24856C',
   positiveSoft: '#EAF6F0',
@@ -72,14 +70,7 @@ export const colors = {
   categoryCloud: '#2F7DE1',
   categoryShopping: '#D4537F',
 
-
-  heroGradientStart: '#F1F2FE',
-  heroGradientEnd: '#DCDDF9',
-
   success: '#1FA971',
-  successSurface: '#EAF7F1',
-  successBorder: '#D3EFE1',
-  successIconBorder: '#CBEBDB',
 
   // 지갑·카드 리디자인 — 버튼
   ink: '#24252D', // 주 버튼, FAB (흰 글자 대비 15.2:1)
