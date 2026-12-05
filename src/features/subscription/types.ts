@@ -49,6 +49,15 @@ export type Subscription = {
   cycle: 'monthly' | 'yearly' | 'weekly';
 };
 
+export type ScanResultItem = {
+  name: string;
+  price: number | null;
+  subscription: boolean;
+  presetId: number | null;
+  serviceName: string | null;
+  categoryId: number | null;
+};
+
 /**
  * 영수증·결제 내역 이미지 인식 결과 (스캔 결과 확인 화면 입력값).
  * 서버가 못 읽은 값은 null 이고, 화면에서 사용자가 채운다.
@@ -63,4 +72,12 @@ export type ScanResult = {
   /** 프리셋과 맞으면 그 카테고리, 아니면 null → 사용자가 선택 */
   category: SubscriptionCategory | null;
   presetId: number | null;
+  /** 서버 프리셋 매칭 여부 (구독으로 인식된 항목이 있는지) */
+  presetMatched?: boolean;
+  /** 인식된 상호명 */
+  storeName?: string | null;
+  /** 인식된 품목명 목록 */
+  recognizedItemNames?: string[];
+  /** 영수증 품목 목록 (예전 서버나 단일 품목은 없거나 1개 이하) */
+  items?: ScanResultItem[];
 };

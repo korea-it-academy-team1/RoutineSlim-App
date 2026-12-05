@@ -167,6 +167,24 @@ export type SubscriptionScanDto = {
   nextBillingDate: string | null;
   presetMatched: boolean;
   recognized: { storeName: string | null; itemNames: string[] } | null;
+  /**
+   * [영수증 품목 구분 - 권기쁨] 영수증 품목별 이름·금액과 구독 서비스로 보이는지.
+   * 여러 품목 중 구독 품목이 있으면 위 name·amount 는 그 품목 기준이다. 예전 서버는 이 필드가 없을 수 있다
+   */
+  items?: SubscriptionScanItemDto[];
+};
+
+/** 영수증 품목 하나 (서버 SubscriptionScanResponse.ScanItem) */
+export type SubscriptionScanItemDto = {
+  name: string;
+  /** 원. 못 읽으면 null */
+  price: number | null;
+  /** 구독 서비스(프리셋)와 맞았는지 */
+  subscription: boolean;
+  presetId: number | null;
+  /** 맞은 서비스 이름 (예: 넷플릭스) */
+  serviceName: string | null;
+  categoryId: number | null;
 };
 
 /** 올릴 이미지. 웹은 File, 앱(iOS·Android)은 uri 로 보낸다 */
