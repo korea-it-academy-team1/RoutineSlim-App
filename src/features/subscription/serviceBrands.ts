@@ -32,6 +32,7 @@
  *   getServiceBrand('왓챠').logo.text === '왓'
  */
 
+import DisneyPlusLogo from '@/assets/images/service-logos/disney-plus.svg';
 import ICloudLogo from '@/assets/images/service-logos/icloud.svg';
 import ICloudLogoLarge from '@/assets/images/service-logos/icloud-lg.svg';
 import SpotifyLogo from '@/assets/images/service-logos/spotify.svg';
@@ -63,11 +64,10 @@ export const SERVICE_BRANDS: Record<string, ServiceBrand> = {
     },
     '디즈니+': {
         logo: {
-            kind: 'text',
-            text: 'D+',
-            color: '#FFFFFF',
-            fontSize: 16.56,
-            background: '#132464'
+            kind: 'icon',
+            Icon: DisneyPlusLogo,
+            size: 30,
+            background: '#0F1829'
         },
         accent: {
             color: '#1E3A8A',

@@ -44,7 +44,7 @@ export function LoginScreen({
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <LoginHero savingsAmount="61,790" />
+        <LoginHero />
 
         <View style={styles.form}>
           <TextField
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    paddingTop: spacing.sm,
+    paddingTop: spacing.xxl,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
   },
