@@ -14,6 +14,7 @@ import { parseDateKey, type DateKey } from '@/utils/date';
 import { formatWon } from '@/utils/format';
 
 import { CATEGORY_META, CATEGORY_ORDER } from '../categories';
+import { BudgetImpactNotice } from '../components/BudgetImpactNotice';
 import { DatePickerSheet } from '../components/DatePickerSheet';
 import { ServiceNameField } from '../components/ServiceNameField';
 import type { Subscription, SubscriptionCategory } from '../types';
@@ -58,6 +59,8 @@ function billingNotice(startDate: DateKey | null, cycle: BillingCycle) {
 type ManualSubscriptionScreenProps = {
   /** 이미 등록된 구독 (같은 이름이면 중복 안내) */
   subscriptions?: Subscription[];
+  /** [월 예산 연계 - 권기쁨] 마이 > 월 예산. 있으면 예산 초과 여부를 안내 */
+  monthlyBudget?: number | null;
   onBack: () => void;
   onSubmit: (draft: SubscriptionDraft) => void;
   /** 저장 요청 중 */
@@ -68,6 +71,7 @@ type ManualSubscriptionScreenProps = {
 
 export function ManualSubscriptionScreen({
   subscriptions = [],
+  monthlyBudget,
   onBack,
   onSubmit,
   submitting = false,
@@ -203,6 +207,14 @@ export function ManualSubscriptionScreen({
           </FormField>
 
           <Text style={styles.notice}>{billingNotice(startDate, cycle)}</Text>
+
+          <BudgetImpactNotice
+            monthlyBudget={monthlyBudget}
+            subscriptions={subscriptions}
+            price={price}
+            cycle={cycle}
+            replacingId={existing && duplicateChoice === 'update' ? existing.id : undefined}
+          />
 
           {existing ? (
             <View style={styles.duplicateBox}>
