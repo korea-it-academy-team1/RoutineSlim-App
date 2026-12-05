@@ -4,10 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ClockIcon from '@/assets/icons/clock.svg';
 import { BackHeader } from '@/components/common/BackHeader';
+import { WalletCard } from '@/components/common/WalletCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/Button';
 import type { Subscription } from '@/features/subscription/types';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 import { todayKey, type DateKey } from '@/utils/date';
 import { formatWon } from '@/utils/format';
 
@@ -77,13 +78,13 @@ export function UsageCheckScreen({
         />
       );
     }
-    if (checks === null) return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+    if (checks === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
     if (subscriptions.length === 0) {
       return <EmptyState title="이용 중인 구독이 없어요" description="구독을 추가하면 사용량을 점검할 수 있어요." />;
     }
     return (
       <>
-        <View style={styles.summary}>
+        <WalletCard style={styles.summary}>
           <View style={styles.period}>
             <Text style={styles.periodText}>{`최근 ${RECHECK_DAYS}일 기준`}</Text>
             <View style={styles.sourceBadge}>
@@ -101,7 +102,7 @@ export function UsageCheckScreen({
               <Text style={styles.headlineLead}>아래에서 구독마다 사용 정도를 골라 주세요.</Text>
             ) : null}
           </View>
-        </View>
+        </WalletCard>
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>구독별 사용 정도</Text>
@@ -196,9 +197,6 @@ const styles = StyleSheet.create({
   },
   summary: {
     gap: spacing.lg,
-    padding: spacing.xl,
-    borderRadius: radius.xl + 4,
-    backgroundColor: colors.white,
   },
   period: {
     flexDirection: 'row',
@@ -207,32 +205,32 @@ const styles = StyleSheet.create({
   },
   periodText: {
     ...typography.body13,
-    color: colors.textSubtle,
+    color: colors.onWallet,
   },
   sourceBadge: {
     paddingHorizontal: 10,
     paddingVertical: spacing.xs,
     borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.onWalletChip,
   },
   sourceText: {
     ...typography.caption12Bold,
-    color: colors.primary,
+    color: colors.white,
   },
   headline: {
     gap: 6,
   },
   headlineTitle: {
     ...typography.headline,
-    color: colors.textTitle,
+    color: colors.white,
   },
   headlineLead: {
     ...typography.lead,
-    color: colors.textBody,
+    color: colors.onWallet,
   },
   headlineAmount: {
-    fontWeight: '700',
-    color: colors.primary,
+    fontFamily: fonts.bold,
+    color: colors.white,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -270,7 +268,7 @@ const styles = StyleSheet.create({
   },
   option: {
     flex: 1,
-    height: 38,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -278,18 +276,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.white,
   },
+  // 선택: 지갑과 같은 짙은 색
   optionSelected: {
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.walletBottom,
+    backgroundColor: colors.walletBottom,
   },
   optionText: {
     ...typography.caption12Medium,
     color: colors.textBody,
   },
   optionTextSelected: {
-    fontWeight: '700',
-    color: colors.primaryStrong,
+    fontFamily: fonts.bold,
+    color: colors.white,
   },
   howWeCount: {
     flexDirection: 'row',
@@ -297,7 +295,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.xl,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   howWeCountTexts: {
     flex: 1,

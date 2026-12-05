@@ -54,7 +54,7 @@ export function NoticeDetailScreen({
         />
       );
     }
-    if (notice === null) return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+    if (notice === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
 
     const edited = notice.updatedAt.slice(0, 10) !== notice.createdAt.slice(0, 10);
     return (

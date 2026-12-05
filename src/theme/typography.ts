@@ -1,7 +1,36 @@
 import type { TextStyle } from 'react-native';
 
-// Figma 텍스트 스타일 (Inter, 한글은 시스템 폰트로 대체 렌더링)
-export const typography = {
+/**
+ * Pretendard 굵기별 글꼴 이름 (src/app/_layout.tsx 의 useFonts 에서 등록).
+ * Android 는 커스텀 글꼴에 fontWeight 를 주면 굵기가 무시되거나 시스템 글꼴로 돌아가서,
+ * 굵기는 fontWeight 대신 글꼴 이름으로 고른다.
+ */
+export const fonts = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+} as const;
+
+const WEIGHT_TO_FONT: Record<string, string> = {
+  '400': fonts.regular,
+  '500': fonts.medium,
+  '600': fonts.semibold,
+  '700': fonts.bold,
+};
+
+/** { fontSize, fontWeight } 토큰 → { fontSize, fontFamily } */
+function withFont<T extends Record<string, TextStyle>>(styles: T): { [K in keyof T]: TextStyle } {
+  return Object.fromEntries(
+    Object.entries(styles).map(([key, { fontWeight = '400', ...rest }]) => [
+      key,
+      { ...rest, fontFamily: WEIGHT_TO_FONT[String(fontWeight)] ?? fonts.regular },
+    ]),
+  ) as { [K in keyof T]: TextStyle };
+}
+
+// Figma 텍스트 스타일 (글꼴은 Pretendard)
+const baseTypography = {
   display: { fontSize: 29, fontWeight: '700', lineHeight: 35 },
   button: { fontSize: 17, fontWeight: '700' },
   input: { fontSize: 15, fontWeight: '400' },
@@ -62,7 +91,7 @@ export const typography = {
   noticeText: { fontSize: 12.5, fontWeight: '400', lineHeight: 19 },
 
   // 온보딩
-  onboardingTitle: { fontSize: 27, fontWeight: '700', lineHeight: 35 },
+  onboardingTitle: { fontSize: 26, fontWeight: '700', lineHeight: 34, letterSpacing: -0.5 },
   onboardingBody: { fontSize: 15, fontWeight: '400', lineHeight: 24 },
   settingsTitle: { fontSize: 15, fontWeight: '700', lineHeight: 19 },
   profileName: { fontSize: 17, fontWeight: '700', lineHeight: 21 },
@@ -80,3 +109,5 @@ export const typography = {
   micro: { fontSize: 10, fontWeight: '400', lineHeight: 14.5 },
   amountSm: { fontSize: 19, fontWeight: '700' },
 } satisfies Record<string, TextStyle>;
+
+export const typography = withFont(baseTypography);

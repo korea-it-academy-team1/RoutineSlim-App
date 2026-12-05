@@ -86,7 +86,7 @@ export function DayPaymentsSheet({ date, subscriptions, paid = false, onClose }:
           {shown.subscriptions.length > 0 ? (
             <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
               {shown.subscriptions.map((subscription) => (
-                <SubscriptionRow key={subscription.id} subscription={subscription} size="lg" />
+                <SubscriptionRow key={subscription.id} subscription={subscription} size="lg" showDDay={!shown.paid} />
               ))}
             </ScrollView>
           ) : (

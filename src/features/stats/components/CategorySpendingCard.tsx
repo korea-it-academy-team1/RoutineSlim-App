@@ -1,9 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Card } from '@/components/common/Card';
-import { DonutChart } from '@/components/common/DonutChart';
+import { WalletCard } from '@/components/common/WalletCard';
 import { CATEGORY_META } from '@/features/subscription/categories';
-import { colors, typography } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
 
 import { formatPercent, type CategorySummary } from '../utils/summarizeByCategory';
@@ -12,86 +11,96 @@ type CategorySpendingCardProps = {
   total: number;
   count: number;
   categories: CategorySummary[];
-  /** 도넛 가운데 금액 위 문구 (지난달: 결제한 구독료, 다음 달: 결제 예정 구독료) */
+  /** 금액 위 문구 (지난달: 결제한 구독료, 다음 달: 결제 예정 구독료) */
   caption?: string;
 };
 
+/** 통계 상단 지갑 카드 — 월 총액 + 카테고리 비중 막대 */
 export function CategorySpendingCard({
   total,
   count,
   categories,
   caption = '이번 달 총 구독료',
 }: CategorySpendingCardProps) {
-  return (
-    <Card style={styles.card}>
-      <Text style={styles.title}>카테고리별 지출 비중</Text>
-      <View style={styles.content}>
-        <DonutChart
-          size={148}
-          thickness={17.76}
-          segments={categories.map((c) => ({ key: c.category, value: c.total, color: CATEGORY_META[c.category].color }))}
-        >
-          <Text style={styles.centerCaption}>{caption}</Text>
-          <Text style={styles.centerAmount}>{formatWon(total)}</Text>
-          <Text style={styles.centerCaption}>{`${count}개 구독`}</Text>
-        </DonutChart>
+  const shares = categories.filter((c) => c.total > 0);
+  const summary = shares.map((c) => `${CATEGORY_META[c.category].label} ${formatPercent(c.ratio)}`).join(', ');
 
-        <View style={styles.legend}>
-          {categories.map((c) => (
-            <View key={c.category} style={styles.legendItem}>
-              <View style={[styles.key, { backgroundColor: CATEGORY_META[c.category].color }]} />
-              <Text style={styles.legendLabel}>{CATEGORY_META[c.category].label}</Text>
-              <Text style={styles.legendValue}>{formatPercent(c.ratio)}</Text>
-            </View>
-          ))}
-        </View>
+  return (
+    <WalletCard>
+      <View style={styles.heading}>
+        <Text style={styles.caption}>{caption}</Text>
+        <Text style={styles.caption}>{`${count}개 구독`}</Text>
       </View>
-    </Card>
+      <Text style={styles.total}>{formatWon(total)}</Text>
+
+      <View accessible accessibilityRole="image" accessibilityLabel={`카테고리별 비중: ${summary}`} style={styles.bar}>
+        {shares.map((c) => (
+          <View key={c.category} style={{ flex: c.total, backgroundColor: CATEGORY_META[c.category].color }} />
+        ))}
+      </View>
+
+      <View style={styles.legend} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {shares.map((c) => (
+          <View key={c.category} style={styles.legendItem}>
+            <View style={[styles.key, { backgroundColor: CATEGORY_META[c.category].color }]} />
+            <Text style={styles.legendLabel}>{CATEGORY_META[c.category].label}</Text>
+            <Text style={styles.legendValue}>{formatPercent(c.ratio)}</Text>
+          </View>
+        ))}
+      </View>
+    </WalletCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: 12,
-  },
-  title: {
-    ...typography.listTitle,
-    color: colors.textTitle,
-  },
-  content: {
+  heading: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 20,
+    justifyContent: 'space-between',
   },
-  centerCaption: {
-    ...typography.micro,
-    color: colors.textSubtle,
+  caption: {
+    ...typography.body14Regular,
+    color: colors.onWallet,
   },
-  centerAmount: {
-    ...typography.amountSm,
-    color: colors.textTitle,
+  total: {
+    ...typography.amountXL,
+    marginTop: 6,
+    letterSpacing: -0.8,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
+  },
+  bar: {
+    height: 10,
+    marginTop: spacing.lg,
+    flexDirection: 'row',
+    gap: 2,
+    borderRadius: 5,
+    overflow: 'hidden',
   },
   legend: {
-    flex: 1,
-    gap: 13,
+    marginTop: spacing.md,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 14,
+    rowGap: spacing.sm,
   },
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
   },
   key: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   legendLabel: {
     ...typography.captionSm,
-    flex: 1,
-    color: colors.textTitle,
+    color: colors.onWallet,
   },
   legendValue: {
-    ...typography.meta,
-    color: colors.textSubtle,
+    ...typography.captionSmBold,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
 });

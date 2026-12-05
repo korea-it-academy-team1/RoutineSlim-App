@@ -8,6 +8,7 @@ import ExpandIcon from '@/assets/icons/expand.svg';
 import InfoIcon from '@/assets/icons/info-primary.svg';
 import PencilIcon from '@/assets/icons/pencil.svg';
 import { BackHeader } from '@/components/common/BackHeader';
+import { getServiceBrand } from '@/features/subscription/serviceBrands';
 import { OptionSheet } from '@/components/common/OptionSheet';
 import { Button } from '@/components/ui/Button';
 import { FormField, FormInput, FormSelect } from '@/components/ui/FormField';
@@ -42,7 +43,7 @@ const CATEGORY_OPTIONS = CATEGORY_ORDER.map((c) => ({ value: c, label: CATEGORY_
 
 /** 등록된 구독이 아니면 서비스 이름 첫 글자로 로고를 대신한다 */
 function fallbackLogo(name: string): ServiceLogo {
-  return { kind: 'text', text: name.trim().charAt(0), color: colors.primary, fontSize: 20, background: colors.primarySoft };
+  return getServiceBrand(name.trim()).logo;
 }
 
 type ScanResultScreenProps = {

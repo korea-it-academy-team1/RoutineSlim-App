@@ -37,12 +37,12 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.primary,
+    borderColor: colors.textMuted,
     borderRadius: radius.xl,
     backgroundColor: colors.white,
   },
   pressed: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   receipt: {
     width: 98,
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     gap: 9,
     padding: spacing.lg,
     borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   receiptLine: {
     height: 5,

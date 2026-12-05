@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { radius } from '@/theme';
+import { fonts, radius } from '@/theme';
 
 import type { ServiceLogo } from '../types';
 
@@ -37,6 +37,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   text: {
-    fontWeight: '800',
+    fontFamily: fonts.bold,
   },
 });

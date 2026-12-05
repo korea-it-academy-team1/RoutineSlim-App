@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, shadows, spacing, typography } from '@/theme';
 
 type SegmentedControlProps<T extends string> = {
   options: { value: T; label: string }[];
@@ -31,7 +31,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
 
 const styles = StyleSheet.create({
   container: {
-    height: 40,
+    height: 44,
     flexDirection: 'row',
     gap: spacing.xs,
     padding: spacing.xs,
@@ -46,13 +46,15 @@ const styles = StyleSheet.create({
   },
   segmentSelected: {
     backgroundColor: colors.white,
+    ...shadows.card,
   },
   label: {
-    ...typography.captionSm,
-    color: colors.textSubtle,
+    ...typography.formInput,
+    color: colors.textSecondary,
   },
+  // 선택은 흰 칸 + 짙은 글자 (보라는 쓰지 않는다)
   labelSelected: {
-    fontWeight: '700',
-    color: colors.primary,
+    fontFamily: fonts.bold,
+    color: colors.textPrimary,
   },
 });

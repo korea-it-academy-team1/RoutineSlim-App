@@ -301,14 +301,14 @@ const styles = StyleSheet.create({
     gap: 9,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   uncheckedBox: {
     width: 15,
     height: 15,
     margin: 1.5,
     borderWidth: 1.8,
-    borderColor: colors.primary,
+    borderColor: colors.walletBottom,
     borderRadius: 3,
   },
   agreementText: {

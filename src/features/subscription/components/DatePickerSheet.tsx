@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChevronLeft from '@/assets/icons/chevron-left-muted.svg';
 import ChevronRight from '@/assets/icons/chevron-right-muted.svg';
 import { buildMonthGrid, type CalendarDay } from '@/features/calendar/utils/buildMonthGrid';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 import { parseDateKey, shiftMonth, todayKey, type DateKey, type YearMonth } from '@/utils/date';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   todayButton: {
     ...typography.captionSmBold,
-    color: colors.primary,
+    color: colors.ink,
   },
   calendar: {
     gap: 10,
@@ -229,14 +229,14 @@ const styles = StyleSheet.create({
     color: colors.textDisabled,
   },
   dateTextToday: {
-    fontWeight: '700',
-    color: colors.primary,
+    fontFamily: fonts.bold,
+    color: colors.ink,
   },
   dateSelected: {
     backgroundColor: colors.primary,
   },
   dateTextSelected: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.white,
   },
 });

@@ -1,7 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 
 type OptionSheetProps<T extends string> = {
   visible: boolean;
@@ -107,12 +107,12 @@ const styles = StyleSheet.create({
     color: colors.textTitle,
   },
   optionSelected: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
   check: {
     ...typography.formInput,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
 });

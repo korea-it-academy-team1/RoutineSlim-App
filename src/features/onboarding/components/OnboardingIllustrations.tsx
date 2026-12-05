@@ -1,370 +1,559 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 
 import BellIcon from '@/assets/images/onboarding/bell.svg';
-import CheckCircle from '@/assets/images/onboarding/check-circle.svg';
 import CheckMark from '@/assets/images/onboarding/check-mark.svg';
-import DashedLine from '@/assets/images/onboarding/dashed-line.svg';
-import NotifyDot from '@/assets/images/onboarding/notify-dot.svg';
-import ScanFrame from '@/assets/images/onboarding/scan-frame.svg';
-import { colors, radius } from '@/theme';
+import { getServiceBrand } from '@/features/subscription/serviceBrands';
+import { colors, fonts, radius, shadows, spacing } from '@/theme';
 
 /**
- * 온보딩 일러스트는 Figma 390px 프레임 좌표 그대로 배치한다.
- * 캔버스 원점 = 프레임 (0, 130). 좁은 화면에서는 OnboardingScreen 에서 통째로 축소한다.
+ * 온보딩 일러스트 — 지갑과 카드.
+ * 390×380 캔버스에 시안 좌표 그대로 절대 위치로 놓고, 좁은 화면에서는 OnboardingScreen 이 통째로 축소한다.
+ * 장식이라 스크린리더에서는 숨기고(OnboardingScreen), 글자 크기 설정의 영향도 받지 않는다(IllustText).
+ * 금액·날짜는 소개용 고정 예시다 (서버 데이터 아님).
  */
 export const ILLUSTRATION_WIDTH = 390;
-export const ILLUSTRATION_HEIGHT = 330;
+export const ILLUSTRATION_HEIGHT = 380;
 
-/** 절대 위치 (View·Text 모두에 쓸 수 있도록 위치 속성만 가진 타입) */
-type Position = Pick<ViewStyle, 'position' | 'left' | 'top' | 'width' | 'height'>;
+type Box = { left: number; top: number; width?: number; height?: number };
 
-const at = (left: number, top: number, width?: number, height?: number): Position => ({
-  position: 'absolute',
-  left,
-  top,
-  width,
-  height,
-});
+const at = ({ left, top, width, height }: Box): ViewStyle => ({ position: 'absolute', left, top, width, height });
 
-const text = (size: number, color: string, bold = true): TextStyle => ({
-  fontSize: size,
-  lineHeight: Math.round(size * 1.25),
-  fontWeight: bold ? '700' : '400',
-  color,
-});
+const CARD_WIDTH = { back: 250, middle: 266, front: 282 } as const;
+const CARD_HEIGHT = 158;
 
-/** 모든 페이지 공통: 연보라 원 배경 + 장식 점 */
-function Backdrop({ children }: { children: ReactNode }) {
+/** 고정 크기 캔버스 안의 글자 — 시스템 글자 크기를 따라 커지면 카드 밖으로 넘친다 */
+function IllustText({ size, color, weight = 'bold', style, ...rest }: TextProps & {
+  size: number;
+  color: string;
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold';
+}) {
+  const base: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.3), fontFamily: fonts[weight], color };
+  return <Text allowFontScaling={false} style={[base, style]} {...rest} />;
+}
+
+/** 박음질 테두리가 있는 지갑 */
+function Wallet({ box, children }: { box: Box; children?: ReactNode }) {
   return (
-    <View style={styles.canvas}>
-      <View style={[at(37, 7, 316, 316), styles.circle]} />
-      <View style={[at(55, 31, 14, 14), styles.dot, { backgroundColor: colors.illustDecor }]} />
-      <View style={[at(328, 288, 20, 20), styles.dot, { backgroundColor: colors.illustDecor }]} />
-      <View style={[at(326, 16, 8, 8), styles.dot, { backgroundColor: colors.illustDecorStrong }]} />
+    <LinearGradient colors={[colors.walletTop, colors.walletBottom]} style={[at(box), styles.wallet]}>
+      <View style={styles.walletStitch} />
+      {children}
+    </LinearGradient>
+  );
+}
+
+/** 서비스 대표색 카드. 윗줄에 [로고] 이름 ··· 오른쪽 슬롯 */
+function ServiceCard({
+  name,
+  box,
+  right,
+  rotate,
+  children,
+}: {
+  name: string;
+  box: Box;
+  right?: ReactNode;
+  rotate?: string;
+  children?: ReactNode;
+}) {
+  const { logo } = getServiceBrand(name);
+  const dark = isDark(logo.background);
+  return (
+    <View
+      style={[
+        at({ height: CARD_HEIGHT, ...box }),
+        styles.serviceCard,
+        { backgroundColor: logo.background },
+        rotate ? { transform: [{ rotate }] } : null,
+      ]}
+    >
+      <View style={styles.cardHeader}>
+        <View style={[styles.mark, { backgroundColor: dark ? colors.onWalletChip : colors.white }]}>
+          {logo.kind === 'text' ? (
+            <IllustText size={13} color={logo.color}>
+              {logo.text}
+            </IllustText>
+          ) : (
+            <logo.Icon width={16} height={16} />
+          )}
+        </View>
+        <IllustText size={14} weight="semibold" color={dark ? colors.white : colors.textPrimary} style={styles.flex}>
+          {name}
+        </IllustText>
+        {right}
+      </View>
       {children}
     </View>
   );
 }
 
-/** 흰 카드 + 아래로 살짝 비치는 연보라 그림자 */
-function ShadowCard({ style, radius: r, offset = 7 }: { style: ViewStyle; radius: number; offset?: number }) {
-  const { top = 0, ...rest } = style;
+/** 카드 윗줄 오른쪽의 금액 */
+function Price({ value, onDark }: { value: string; onDark: boolean }) {
   return (
-    <>
-      <View style={[rest, { top: (top as number) + offset, borderRadius: r, backgroundColor: colors.illustShadow }]} />
-      <View style={[style, styles.card, { borderRadius: r }]} />
-    </>
-  );
-}
-
-function Pill({ style, centered = false, children }: { style: ViewStyle; centered?: boolean; children: ReactNode }) {
-  return <View style={[style, styles.pill, centered && styles.pillCentered]}>{children}</View>;
-}
-
-function CheckChip({ left, top, label }: { left: number; top: number; label: string }) {
-  return (
-    <Pill style={at(left, top, undefined, 36)}>
-      <View style={styles.checkCircle}>
-        <CheckCircle width={18} height={18} style={StyleSheet.absoluteFill} />
-        {/* 절대 위치인 원보다 위에 그려지도록 감싼다 (웹: positioned 요소가 위로 쌓임) */}
-        <View>
-          <CheckMark width={10} height={8} />
-        </View>
-      </View>
-      <Text style={text(13, colors.textPrimary)}>{label}</Text>
-    </Pill>
+    <IllustText size={14} weight="semibold" color={onDark ? colors.white : colors.textPrimary} style={styles.tabular}>
+      {value}
+    </IllustText>
   );
 }
 
 // 1. 흩어진 구독, 한곳에 모아요
 export function CollectIllustration() {
-  const services = [
-    { name: '넷플릭스', day: '매월 12일', price: '17,000원', logo: 'N', logoColor: '#E50914', logoBg: '#111111', highlight: true },
-    { name: 'iCloud+', day: '매월 12일', price: '1,100원', logo: '☁', logoColor: '#3B8EEA', logoBg: '#E6F2FF' },
-    { name: '스포티파이', day: '매월 18일', price: '10,900원', logo: '♪', logoColor: colors.white, logoBg: '#1ED760' },
-  ];
-
   return (
-    <Backdrop>
-      <Pill style={at(113, 2, 164, 38)} centered>
-        <Text style={text(14, colors.primary)}>이번 달 61,790원</Text>
-      </Pill>
-
-      {services.map((s, i) => {
-        const top = 58 + i * 84;
-        return (
-          <View key={s.name}>
-            {s.highlight ? (
-              <View style={[at(70, top, 250, 72), { borderRadius: 18, backgroundColor: colors.primary }]} />
-            ) : (
-              <ShadowCard style={at(70, top, 250, 72)} radius={18} offset={3} />
-            )}
-            <View style={[at(70, top, 250, 72), styles.serviceRow]}>
-              <View style={[styles.serviceLogo, { backgroundColor: s.logoBg }]}>
-                <Text style={text(20, s.logoColor)}>{s.logo}</Text>
-              </View>
-              <View style={styles.flex}>
-                <Text style={text(15, s.highlight ? colors.white : colors.textPrimary)}>{s.name}</Text>
-                <Text style={text(11.5, s.highlight ? colors.reportOnPrimary : colors.textMuted, false)}>{s.day}</Text>
-              </View>
-              <Text style={text(15, s.highlight ? colors.white : colors.textPrimary)}>{s.price}</Text>
-            </View>
-          </View>
-        );
-      })}
-    </Backdrop>
+    <View style={styles.canvas}>
+      <ServiceCard name="넷플릭스" box={{ left: 70, top: 34, width: CARD_WIDTH.back }} right={<Price value="17,000원" onDark />} />
+      <ServiceCard name="iCloud+" box={{ left: 62, top: 78, width: CARD_WIDTH.middle }} right={<Price value="1,100원" onDark={false} />} />
+      <ServiceCard name="스포티파이" box={{ left: 54, top: 122, width: CARD_WIDTH.front }} right={<Price value="10,900원" onDark />} />
+      <Wallet box={{ left: 40, top: 172, width: 310, height: 196 }}>
+        <IllustText size={14} weight="medium" color={colors.onWallet} style={at({ left: 28, top: 34 })}>
+          이번 달 구독
+        </IllustText>
+        <IllustText size={36} color={colors.white} style={[at({ left: 28, top: 56 }), styles.amount]}>
+          61,790원
+        </IllustText>
+        <View style={[at({ left: 28, top: 158 }), styles.brandDots]}>
+          {['넷플릭스', 'iCloud+', '스포티파이'].map((name) => (
+            <View key={name} style={[styles.brandDot, { backgroundColor: getServiceBrand(name).accent.color }]} />
+          ))}
+        </View>
+        <IllustText size={13} weight="medium" color={colors.onWalletMuted} style={styles.walletFootnote}>
+          매달 자동 결제
+        </IllustText>
+      </Wallet>
+    </View>
   );
 }
 
 // 2. 찍어서 올리면 자동으로 등록돼요
+const RECEIPT_ROWS = [
+  { label: '가맹점', value: 'NETFLIX.COM', read: true },
+  { label: '승인금액', value: '17,000원', read: true },
+  { label: '승인일시', value: '2026.10.12', read: true },
+  { label: '카드', value: '신한 1234', read: false },
+];
+
 export function ScanIllustration() {
-  const bar = (x: number, y: number, w: number, h: number, color: string) => (
-    <View style={[at(130 + x, 40 + y, w, h), { borderRadius: h / 2, backgroundColor: color }]} />
-  );
-
   return (
-    <Backdrop>
-      <ShadowCard style={at(130, 40, 140, 236)} radius={14} />
-      {bar(16, 18, 60, 10, colors.textPrimary)}
-      {bar(16, 36, 38, 6, colors.illustBorder)}
-      {[68, 92, 116, 140].map((y, i) => (
-        <View key={y}>
-          {bar(16, y, i % 2 === 0 ? 58 : 72, 7, colors.illustBorder)}
-          {bar(98, y, 26, 7, colors.illustBorder)}
+    <View style={[styles.canvas, styles.clip]}>
+      {/* 카메라 프레임 모서리 */}
+      <View style={at({ left: 62, top: 4, width: 266, height: 238 })}>
+        <View style={[styles.corner, styles.cornerTopLeft]} />
+        <View style={[styles.corner, styles.cornerTopRight]} />
+        <View style={[styles.corner, styles.cornerBottomLeft]} />
+        <View style={[styles.corner, styles.cornerBottomRight]} />
+      </View>
+
+      {/* 결제 캡처 — 읽어 낸 값에 형광펜 */}
+      <View style={[at({ left: 82, top: 24, width: 226 }), styles.receipt]}>
+        <View style={styles.receiptHeader}>
+          <IllustText size={13} color={colors.textPrimary}>
+            카드 승인
+          </IllustText>
+          <IllustText size={11} weight="medium" color={colors.textMuted}>
+            신용 · 일시불
+          </IllustText>
         </View>
-      ))}
-      <DashedLine width={108} height={1} style={at(146, 210)} />
-      {bar(16, 188, 42, 10, colors.textPrimary)}
-      {bar(82, 186, 42, 14, colors.primary)}
+        <View style={styles.hairline} />
+        {RECEIPT_ROWS.map(({ label, value, read }) => (
+          <View key={label} style={styles.receiptRow}>
+            <IllustText size={12} weight="medium" color={colors.textMuted}>
+              {label}
+            </IllustText>
+            <View style={read ? styles.highlight : null}>
+              <IllustText size={12} weight={read ? 'semibold' : 'medium'} color={read ? colors.textPrimary : colors.textMuted}>
+                {value}
+              </IllustText>
+            </View>
+          </View>
+        ))}
+      </View>
+      <View style={[at({ left: 74, top: 104, width: 242, height: 2 }), styles.scanLine]} />
 
-      <ScanFrame width={180} height={276} style={at(110, 22)} />
-      <View style={[at(118, 146, 164, 12), { backgroundColor: colors.illustScanGlow }]} />
-      <View style={[at(118, 158, 164, 3), { borderRadius: 1.5, backgroundColor: colors.primary }]} />
-
-      <CheckChip left={236} top={68} label="넷플릭스" />
-      <CheckChip left={244} top={162} label="17,000원" />
-      <CheckChip left={26} top={230} label="10월 12일" />
-    </Backdrop>
+      {/* 등록된 카드가 지갑으로 들어간다 */}
+      <ServiceCard
+        name="넷플릭스"
+        box={{ left: 62, top: 270, width: CARD_WIDTH.middle }}
+        right={
+          <View style={styles.registered}>
+            <CheckMark width={10} height={8} />
+            <IllustText size={12} weight="semibold" color={colors.white}>
+              등록됨
+            </IllustText>
+          </View>
+        }
+      />
+      <Wallet box={{ left: 40, top: 322, width: 310, height: 196 }}>
+        <IllustText size={13} weight="medium" color={colors.onWallet} style={at({ left: 28, top: 22 })}>
+          매월 12일 · 17,000원
+        </IllustText>
+      </Wallet>
+    </View>
   );
 }
 
 // 3. 결제일, 놓치지 않게 알려드려요
+const WEEK = [
+  { label: '일', date: 11 },
+  { label: '월', date: 12 },
+  { label: '화', date: 13 },
+  { label: '수', date: 14 },
+  { label: '목', date: 15 },
+  { label: '금', date: 16 },
+  { label: '토', date: 17 },
+];
+const PAYMENT_DATE = 12;
+
 export function ReminderIllustration() {
-  const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
-  const weeks = [
-    [4, 5, 6, 7, 8, 9, 10],
-    [11, 12, 13, 14, 15, 16, 17],
-    [18, 19, 20, 21, 22, 23, 24],
-  ];
-  const dots: Record<number, string[]> = {
-    12: [colors.primary, '#E50914'],
-    18: [colors.success],
-    22: [colors.primary],
-  };
-
   return (
-    <Backdrop>
-      <ShadowCard style={at(85, 40, 221, 227)} radius={22} />
-      <View style={at(85, 40, 221, 227)}>
-        <Text style={[text(15, colors.textPrimary), at(20, 18)]}>2026년 10월</Text>
-        <View style={[styles.calendarRow, at(17, 51)]}>
-          {weekdays.map((d, i) => (
-            <Text key={d} style={[styles.calendarCell, text(11, i === 0 ? colors.sunday : colors.textMuted, false)]}>
-              {d}
-            </Text>
-          ))}
-        </View>
-        {weeks.map((week, row) => (
-          <View key={week[0]} style={[styles.calendarRow, at(17, 74 + row * 40)]}>
-            {week.map((day, col) => {
-              const selected = day === 12;
-              return (
-                <View key={day} style={styles.calendarCell}>
-                  <View style={[styles.calendarDate, selected && { backgroundColor: colors.primary }]}>
-                    <Text
-                      style={text(13, selected ? colors.white : col === 0 ? colors.sunday : colors.textPrimary, selected)}
-                    >
-                      {day}
-                    </Text>
-                  </View>
-                  <View style={styles.calendarDots}>
-                    {(dots[day] ?? []).map((c) => (
-                      <View key={c} style={[styles.calendarDot, { backgroundColor: c }]} />
-                    ))}
-                  </View>
-                </View>
-              );
-            })}
+    <View style={styles.canvas}>
+      <ServiceCard
+        name="넷플릭스"
+        box={{ left: 54, top: 56, width: CARD_WIDTH.front, height: 178 }}
+        right={<View style={styles.cardChip} />}
+      >
+        <View style={styles.nextPayment}>
+          <IllustText size={12} weight="medium" color={colors.onWalletMuted}>
+            다음 결제
+          </IllustText>
+          <View style={styles.nextPaymentRow}>
+            <IllustText size={24} color={colors.white} style={styles.tabular}>
+              10월 12일
+            </IllustText>
+            <IllustText size={15} weight="semibold" color={colors.white} style={styles.tabular}>
+              17,000원
+            </IllustText>
           </View>
-        ))}
-      </View>
-
-      <View style={[at(268, 10, 60, 60), styles.bellCircle]}>
-        <BellIcon width={26} height={29.2} />
-      </View>
-      <NotifyDot width={14} height={14} style={at(306, 15)} />
-
-      <Pill style={at(100, 278, 190, 42)}>
-        <View style={styles.dDayBadge}>
-          <Text style={text(12.5, colors.primary)}>D-1</Text>
         </View>
-        <Text style={text(13, colors.textPrimary)}>넷플릭스 결제 예정</Text>
-      </Pill>
-    </Backdrop>
+      </ServiceCard>
+
+      <View style={[at({ left: 24, top: 8, width: 342 }), styles.notification]}>
+        <View style={styles.bellBox}>
+          <BellIcon width={18} height={18} />
+        </View>
+        <View style={styles.flex}>
+          <View style={styles.notificationTitle}>
+            <IllustText size={14} weight="semibold" color={colors.textPrimary}>
+              내일 넷플릭스가 결제돼요
+            </IllustText>
+            <IllustText size={12} weight="medium" color={colors.textMuted}>
+              D-1
+            </IllustText>
+          </View>
+          <IllustText size={13} weight="regular" color={colors.textSecondary} style={styles.tabular}>
+            10월 12일 · 17,000원
+          </IllustText>
+        </View>
+      </View>
+
+      <View style={[at({ left: 24, top: 262, width: 342 }), styles.week]}>
+        {WEEK.map(({ label, date }, index) => {
+          const isPayment = date === PAYMENT_DATE;
+          const isSunday = index === 0;
+          return (
+            <View key={label} style={styles.weekDay}>
+              <IllustText size={11} weight="medium" color={isSunday ? colors.sunday : colors.textMuted}>
+                {label}
+              </IllustText>
+              <View style={[styles.weekDate, isPayment && styles.weekDatePayment]}>
+                <IllustText
+                  size={15}
+                  weight={isPayment ? 'bold' : 'medium'}
+                  color={isPayment ? colors.white : isSunday ? colors.sunday : colors.textPrimary}
+                >
+                  {date}
+                </IllustText>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
 // 4. 계속할까, 끊을까? 비교하면 답이 보여요
 export function CompareIllustration() {
   return (
-    <Backdrop>
-      <ShadowCard style={at(44, 76, 140, 196)} radius={22} />
-      <View style={at(44, 76, 140, 196)}>
-        <View style={[at(16, 16, 30, 30), styles.miniLogo]}>
-          <Text style={text(16, '#E50914')}>N</Text>
+    <View style={styles.canvas}>
+      {/* 넷플릭스가 빠진 자리 */}
+      <View style={[at({ left: 70, top: 34, width: CARD_WIDTH.back, height: 150 }), styles.emptySlot]} />
+      {/* 빠져나가는 넷플릭스 — 남은 카드 뒤에 두어 그 금액을 가리지 않는다 */}
+      <ServiceCard
+        name="넷플릭스"
+        box={{ left: 150, top: -2, width: 220, height: 140 }}
+        rotate="10deg"
+        right={
+          <View style={styles.cancelChip}>
+            <IllustText size={12} weight="semibold" color={colors.white}>
+              해지
+            </IllustText>
+          </View>
+        }
+      />
+      <ServiceCard name="iCloud+" box={{ left: 62, top: 78, width: CARD_WIDTH.middle }} right={<Price value="1,100원" onDark={false} />} />
+      <ServiceCard name="스포티파이" box={{ left: 54, top: 122, width: CARD_WIDTH.front }} right={<Price value="10,900원" onDark />} />
+
+      <Wallet box={{ left: 40, top: 172, width: 310, height: 196 }}>
+        <IllustText size={14} weight="medium" color={colors.onWallet} style={at({ left: 28, top: 30 })}>
+          넷플릭스 해지하면
+        </IllustText>
+        <View style={[at({ left: 28, top: 52 }), styles.afterRow]}>
+          <IllustText size={36} color={colors.white} style={styles.amount}>
+            44,790원
+          </IllustText>
+          <IllustText size={14} weight="medium" color={colors.onWalletMuted} style={styles.strike}>
+            61,790원
+          </IllustText>
         </View>
-        <Text style={[text(13, colors.textPrimary), at(54, 23)]}>넷플릭스</Text>
-        <Text style={[text(12, colors.textMuted, false), at(16, 70)]}>계속 구독하면</Text>
-        <Text style={[text(21, colors.textPrimary), at(16, 93)]}>204,000원</Text>
-        <Text style={[text(11.5, colors.textMuted, false), at(16, 127)]}>17,000원 × 12개월</Text>
-        <View style={[at(16, 158, 108, 1), { backgroundColor: colors.illustBorder }]} />
-        <Text style={[text(12, colors.textMuted, false), at(16, 168)]}>1년 후 지출</Text>
-      </View>
-
-      <View style={[at(206, 40, 140, 240), { borderRadius: 22, backgroundColor: colors.primary }]}>
-        <Text style={[text(13, colors.reportOnPrimary), at(18, 22)]}>해지하면</Text>
-        <Text style={[text(38, colors.white), at(18, 56)]}>0원</Text>
-        <Text style={[text(12, colors.reportOnPrimary, false), at(18, 114)]}>1년 후 지출</Text>
-        <View style={[at(18, 148, 104, 1), { backgroundColor: colors.dividerOnPrimary }]} />
-        <View style={[at(18, 166, 48, 26), styles.savingBadge]}>
-          <Text style={text(13, colors.savingBadgeText)}>절약</Text>
+        <View style={[at({ left: 28, top: 140, width: 254 }), styles.savingRow]}>
+          <View style={styles.savingBadge}>
+            <IllustText size={13} color={colors.savingBadgeText} style={styles.tabular}>
+              1년 204,000원 절약
+            </IllustText>
+          </View>
+          <IllustText size={13} weight="medium" color={colors.onWallet}>
+            커피 약 40잔
+          </IllustText>
         </View>
-        <Text style={[text(14, colors.white), at(18, 205)]}>204,000원 아껴요</Text>
-      </View>
-
-      <View style={[at(175, 140, 40, 40), styles.vsCircle]}>
-        <Text style={text(12.5, colors.primary)}>VS</Text>
-      </View>
-
-      <Pill style={at(108, 298, 174, 36)} centered>
-        <Text style={text(13, colors.textPrimary)}>커피 약 40잔 값이에요</Text>
-      </Pill>
-    </Backdrop>
+      </Wallet>
+    </View>
   );
 }
+
+/** 카드 배경이 어두우면 흰 글자 */
+function isDark(hex: string) {
+  const value = parseInt(hex.replace('#', ''), 16);
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
+}
+
+const CORNER = 28;
+const CORNER_LINE = 3;
 
 const styles = StyleSheet.create({
   canvas: {
     width: ILLUSTRATION_WIDTH,
     height: ILLUSTRATION_HEIGHT,
   },
+  clip: {
+    overflow: 'hidden',
+  },
   flex: {
     flex: 1,
   },
-  circle: {
-    borderRadius: 158,
-    backgroundColor: colors.primarySoft,
+  tabular: {
+    fontVariant: ['tabular-nums'],
   },
-  dot: {
-    borderRadius: radius.pill,
+  amount: {
+    letterSpacing: -0.7,
+    fontVariant: ['tabular-nums'],
   },
-  card: {
-    borderWidth: 1,
-    borderColor: colors.illustBorder,
-    backgroundColor: colors.white,
+
+  wallet: {
+    borderRadius: radius.xxl,
+    ...shadows.wallet,
   },
-  pill: {
+  // 박음질 — 안쪽 8px, radius 24 - 8 + 1
+  walletStitch: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+    right: spacing.sm,
+    bottom: spacing.sm,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.walletStitch,
+    borderRadius: 17,
+  },
+
+  serviceCard: {
+    borderRadius: radius.lg,
+    ...shadows.serviceCard,
+  },
+  cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    paddingLeft: 9,
-    paddingRight: 14,
-    borderWidth: 1,
-    borderColor: colors.illustBorder,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-  },
-  pillCentered: {
-    justifyContent: 'center',
-    paddingLeft: 14,
-  },
-  serviceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    gap: 10,
+    paddingVertical: spacing.md,
     paddingHorizontal: 14,
   },
-  serviceLogo: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+  mark: {
+    width: 24,
+    height: 24,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
-  checkCircle: {
-    width: 18,
-    height: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+  cardChip: {
+    width: 30,
+    height: 22,
+    borderRadius: 5,
+    backgroundColor: colors.cardChip,
   },
-  calendarRow: {
+  nextPayment: {
+    position: 'absolute',
+    left: 18,
+    right: 18,
+    bottom: spacing.lg,
+    gap: spacing.xs,
+  },
+  nextPaymentRow: {
     flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
   },
-  calendarCell: {
-    width: 28,
-    alignItems: 'center',
-    textAlign: 'center',
+  walletFootnote: {
+    position: 'absolute',
+    right: 28,
+    bottom: 26,
   },
-  calendarDate: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  calendarDots: {
-    height: 5,
-    marginTop: 3,
+  brandDots: {
     flexDirection: 'row',
-    gap: 1.6,
+    gap: 6,
   },
-  calendarDot: {
-    width: 4.4,
-    height: 4.4,
-    borderRadius: 2.2,
+  brandDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
-  bellCircle: {
-    borderRadius: 30,
+
+  corner: {
+    position: 'absolute',
+    width: CORNER,
+    height: CORNER,
+    borderColor: colors.primary,
+  },
+  cornerTopLeft: { left: 0, top: 0, borderLeftWidth: CORNER_LINE, borderTopWidth: CORNER_LINE, borderTopLeftRadius: radius.md },
+  cornerTopRight: { right: 0, top: 0, borderRightWidth: CORNER_LINE, borderTopWidth: CORNER_LINE, borderTopRightRadius: radius.md },
+  cornerBottomLeft: { left: 0, bottom: 0, borderLeftWidth: CORNER_LINE, borderBottomWidth: CORNER_LINE, borderBottomLeftRadius: radius.md },
+  cornerBottomRight: { right: 0, bottom: 0, borderRightWidth: CORNER_LINE, borderBottomWidth: CORNER_LINE, borderBottomRightRadius: radius.md },
+  receipt: {
+    gap: 10,
+    padding: spacing.lg,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+    ...shadows.floatingCard,
+  },
+  receiptHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  receiptRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  hairline: {
+    height: 1,
+    backgroundColor: colors.divider,
+  },
+  highlight: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    backgroundColor: colors.primarySoft,
+  },
+  scanLine: {
+    borderRadius: 1,
+    backgroundColor: colors.primary,
+  },
+  registered: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    height: 22,
+    paddingLeft: 7,
+    paddingRight: spacing.sm,
+    borderRadius: 11,
+    backgroundColor: colors.success,
+  },
+
+  notification: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: 14,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+    ...shadows.floatingCard,
+  },
+  bellBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
   },
-  dDayBadge: {
-    height: 26,
-    paddingHorizontal: 9,
-    justifyContent: 'center',
-    borderRadius: 13,
-    backgroundColor: colors.primarySoft,
+  notificationTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  miniLogo: {
-    borderRadius: 9,
+  week: {
+    flexDirection: 'row',
+    paddingTop: spacing.md,
+    paddingBottom: 14,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.xl,
+    backgroundColor: colors.backgroundMuted,
+  },
+  weekDay: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  weekDate: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#111111',
+  },
+  weekDatePayment: {
+    backgroundColor: colors.primary,
+  },
+
+  emptySlot: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.slotStitch,
+    borderRadius: radius.lg,
+  },
+  cancelChip: {
+    height: 22,
+    paddingHorizontal: spacing.sm,
+    justifyContent: 'center',
+    borderRadius: 11,
+    backgroundColor: colors.onWalletChip,
+  },
+  afterRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 10,
+  },
+  strike: {
+    textDecorationLine: 'line-through',
+  },
+  savingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   savingBadge: {
-    borderRadius: 13,
-    alignItems: 'center',
+    height: 28,
+    paddingHorizontal: 10,
     justifyContent: 'center',
+    borderRadius: spacing.sm,
     backgroundColor: colors.savingBadge,
-  },
-  vsCircle: {
-    borderWidth: 2,
-    borderColor: colors.primary,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.white,
   },
 });

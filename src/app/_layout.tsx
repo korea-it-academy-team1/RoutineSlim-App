@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +13,17 @@ SplashScreen.preventAutoHideAsync();
 WebBrowser.maybeCompleteAuthSession();
 
 export default function RootLayout() {
+  // Pretendard 를 다 불러온 뒤에 화면을 그린다. 그전에는 preventAutoHideAsync 로 스플래시가 떠 있고,
+  // AnimatedSplashOverlay 도 이때 처음 마운트되므로 시스템 글꼴이 깜빡이지 않는다.
+  // 불러오기에 실패하면(error) 시스템 글꼴로라도 진행한다.
+  const [fontsLoaded, fontError] = useFonts({
+    'Pretendard-Regular': require('@/assets/fonts/Pretendard-Regular.otf'),
+    'Pretendard-Medium': require('@/assets/fonts/Pretendard-Medium.otf'),
+    'Pretendard-SemiBold': require('@/assets/fonts/Pretendard-SemiBold.otf'),
+    'Pretendard-Bold': require('@/assets/fonts/Pretendard-Bold.otf'),
+  });
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <ThemeProvider value={DefaultTheme}>
       <StatusBar style="dark" />

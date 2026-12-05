@@ -187,6 +187,6 @@ const styles = StyleSheet.create({
   },
   signUpLink: {
     ...typography.bodyBold,
-    color: colors.primary,
+    color: colors.ink,
   },
 });

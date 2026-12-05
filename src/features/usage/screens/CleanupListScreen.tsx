@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackHeader } from '@/components/common/BackHeader';
 import { Card } from '@/components/common/Card';
+import { WalletCard } from '@/components/common/WalletCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
@@ -59,7 +60,7 @@ export function CleanupListScreen({
         />
       );
     }
-    if (items === null) return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+    if (items === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
     if (items.length === 0) {
       return (
         <EmptyState
@@ -73,14 +74,14 @@ export function CleanupListScreen({
 
     return (
       <>
-        <Card style={styles.summaryCard}>
+        <WalletCard style={styles.summaryCard}>
           <View style={styles.summaryHeading}>
             <Text style={styles.summaryLabel}>정리하면 아끼는 금액</Text>
             <Text style={styles.summaryCount}>{`${items.length}개`}</Text>
           </View>
           <Text style={styles.summaryTotal}>{`매달 ${formatWon(saving)}`}</Text>
           <Text style={styles.summaryNote}>{`1년이면 ${formatWon(saving * 12)} · 월 환산 금액 기준`}</Text>
-        </Card>
+        </WalletCard>
 
         {items.map((item) => {
           const pending = pendingId === item.subscriptionId;
@@ -174,20 +175,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   summaryLabel: {
-    ...typography.listTitle,
-    color: colors.textSubtle,
+    ...typography.body14Regular,
+    color: colors.onWallet,
   },
   summaryCount: {
     ...typography.captionSmBold,
-    color: colors.primary,
+    color: colors.white,
   },
   summaryTotal: {
-    ...typography.amountLg,
-    color: colors.textTitle,
+    ...typography.amountXL,
+    letterSpacing: -0.8,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
   summaryNote: {
-    ...typography.meta,
-    color: colors.textMuted,
+    ...typography.caption12,
+    color: colors.onWalletMuted,
   },
   itemCard: {
     gap: spacing.sm,
@@ -205,12 +208,12 @@ const styles = StyleSheet.create({
   badge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
+    borderRadius: radius.sm,
+    backgroundColor: colors.walletBottom,
   },
   badgeText: {
     ...typography.badge,
-    color: colors.primary,
+    color: colors.white,
   },
   priceRow: {
     flexDirection: 'row',
@@ -244,7 +247,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.ink,
   },
   primaryActionText: {
     ...typography.label,
@@ -255,11 +258,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   secondaryActionText: {
     ...typography.label,
-    color: colors.primary,
+    color: colors.ink,
   },
   dimmed: {
     opacity: 0.6,

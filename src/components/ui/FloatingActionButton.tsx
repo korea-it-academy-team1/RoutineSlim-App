@@ -38,10 +38,13 @@ const styles = StyleSheet.create({
     borderRadius: FAB_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.ink,
     ...shadows.fab,
   },
+  // 눌림: 색 한 단계 + 살짝 작아지고 그림자가 낮아진다
   pressed: {
-    opacity: 0.85,
+    backgroundColor: colors.inkPressed,
+    transform: [{ scale: 0.96 }],
+    ...shadows.fabPressed,
   },
 });

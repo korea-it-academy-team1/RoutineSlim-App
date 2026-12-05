@@ -5,9 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import CalendarSmallIcon from '@/assets/icons/calendar-small.svg';
 import WarningIcon from '@/assets/icons/warning.svg';
 import { BackHeader } from '@/components/common/BackHeader';
+import { WalletCard } from '@/components/common/WalletCard';
 import { Button } from '@/components/ui/Button';
 import type { Subscription } from '@/features/subscription/types';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, radius, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
 
 import { toCleanupActionDto, type CleanupSaveItemDto } from '../api/cleanupApi';
@@ -73,7 +74,7 @@ export function CleanupCompareScreen({
       <BackHeader title="정리 전후 비교" onBack={onBack} right={<Text style={styles.step}>3/3</Text>} />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.summary}>
+        <WalletCard style={styles.summary}>
           <View style={styles.totals}>
             <View style={styles.total}>
               <Text style={styles.beforeLabel}>지금 월 고정비</Text>
@@ -96,12 +97,12 @@ export function CleanupCompareScreen({
 
           <View style={styles.legend}>
             <View style={styles.legendItem}>
-              <View style={[styles.legendKey, { backgroundColor: colors.primary }]} />
-              <Text style={styles.legendText}>{`유지 ${formatWon(after)}`}</Text>
+              <View style={[styles.legendKey, { backgroundColor: colors.white }]} />
+              <Text style={styles.legendTextOnWallet}>{`유지 ${formatWon(after)}`}</Text>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendKey, { backgroundColor: colors.barSaved }]} />
-              <Text style={styles.legendText}>{`줄어드는 금액 ${formatWon(saving)}`}</Text>
+              <View style={[styles.legendKey, { backgroundColor: colors.walletBarOver }]} />
+              <Text style={styles.legendTextOnWallet}>{`줄어드는 금액 ${formatWon(saving)}`}</Text>
             </View>
           </View>
 
@@ -112,7 +113,7 @@ export function CleanupCompareScreen({
               <Text style={styles.highlightStrong}>{formatWon(saving * 12)}</Text>
             </Text>
           </View>
-        </View>
+        </WalletCard>
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>변경 내역</Text>
@@ -132,7 +133,7 @@ export function CleanupCompareScreen({
               <Text style={styles.legendText}>지금</Text>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendKey, { backgroundColor: colors.primary }]} />
+              <View style={[styles.legendKey, { backgroundColor: colors.walletBottom }]} />
               <Text style={styles.legendText}>정리 후</Text>
             </View>
           </View>
@@ -212,9 +213,6 @@ const styles = StyleSheet.create({
   },
   summary: {
     gap: spacing.lg,
-    padding: spacing.xl,
-    borderRadius: radius.xl + 4,
-    backgroundColor: colors.white,
   },
   totals: {
     flexDirection: 'row',
@@ -227,21 +225,23 @@ const styles = StyleSheet.create({
   },
   beforeLabel: {
     ...typography.body13,
-    color: colors.textSubtle,
+    color: colors.onWallet,
   },
   beforeAmount: {
     ...typography.amount20Medium,
     textDecorationLine: 'line-through',
-    color: colors.textSubtle,
+    color: colors.onWalletMuted,
+    fontVariant: ['tabular-nums'],
   },
   afterLabel: {
     ...typography.body13,
-    fontWeight: '700',
-    color: colors.primary,
+    fontFamily: fonts.bold,
+    color: colors.white,
   },
   afterAmount: {
     ...typography.amount26,
-    color: colors.textTitle,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
   keptBar: {
     height: 12,
@@ -251,12 +251,12 @@ const styles = StyleSheet.create({
   kept: {
     borderTopLeftRadius: radius.pill,
     borderBottomLeftRadius: radius.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.white,
   },
   saved: {
     borderTopRightRadius: radius.pill,
     borderBottomRightRadius: radius.pill,
-    backgroundColor: colors.barSaved,
+    backgroundColor: colors.walletBarOver,
   },
   barEnd: {
     borderTopRightRadius: radius.pill,
@@ -288,6 +288,10 @@ const styles = StyleSheet.create({
     ...typography.caption12,
     color: colors.textOptionSub,
   },
+  legendTextOnWallet: {
+    ...typography.caption12,
+    color: colors.onWallet,
+  },
   highlight: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -295,18 +299,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.onWalletChip,
   },
   highlightMonthly: {
     ...typography.label14,
-    color: colors.infoTitle,
+    color: colors.white,
   },
   highlightYearly: {
     ...typography.body14Regular,
-    color: colors.infoTitle,
+    color: colors.white,
   },
   highlightStrong: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   sectionHeader: {
     flexDirection: 'row',

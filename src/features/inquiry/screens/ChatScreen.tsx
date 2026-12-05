@@ -64,7 +64,7 @@ export function ChatScreen({
     if (loadingHistory) {
       return (
         <View style={styles.centerBox}>
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.ink} />
         </View>
       );
     }
@@ -128,7 +128,7 @@ export function ChatScreen({
               {sending ? (
                 <View style={[styles.bubbleRow, styles.assistantRow]}>
                   <View style={[styles.bubble, styles.assistantBubble, styles.typingBubble]}>
-                    <ActivityIndicator size="small" color={colors.primary} />
+                    <ActivityIndicator size="small" color={colors.ink} />
                     <Text style={styles.typingText}>답변 작성 중...</Text>
                   </View>
                 </View>
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   },
   sampleChipText: {
     ...typography.label14,
-    color: colors.primary,
+    color: colors.ink,
   },
   bubbleRow: {
     flexDirection: 'row',
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md + 2,
   },
   userBubble: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.ink,
     borderBottomRightRadius: 4,
   },
   assistantBubble: {
@@ -261,8 +261,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   bubbleText: {
-    fontSize: 14,
-    lineHeight: 20,
+    ...typography.body14Regular,
   },
   userText: {
     color: colors.white,
@@ -321,14 +320,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md + 2,
     paddingTop: Platform.OS === 'ios' ? 10 : 8,
     paddingBottom: Platform.OS === 'ios' ? 10 : 8,
-    fontSize: 14,
+    ...typography.formInput,
     color: colors.textPrimary,
   },
   sendButton: {
     height: 40,
     paddingHorizontal: spacing.lg,
     borderRadius: 20,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
   },

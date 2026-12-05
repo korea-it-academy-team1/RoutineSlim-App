@@ -20,7 +20,7 @@ export function LoadState({ error, onRetry }: LoadStateProps) {
           </Pressable>
         </>
       ) : (
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.ink} />
       )}
     </View>
   );
@@ -41,6 +41,6 @@ const styles = StyleSheet.create({
   },
   retry: {
     ...typography.label,
-    color: colors.primary,
+    color: colors.ink,
   },
 });

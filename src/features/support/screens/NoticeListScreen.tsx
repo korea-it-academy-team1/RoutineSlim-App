@@ -45,7 +45,7 @@ export function NoticeListScreen({
         />
       );
     }
-    if (notices === null) return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+    if (notices === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
     if (notices.length === 0) {
       return admin ? (
         <EmptyState title="등록된 공지사항이 없어요" actionLabel="공지 작성하기" onPressAction={onWrite} />
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   headerAction: {
     ...typography.label14,
-    color: colors.primary,
+    color: colors.ink,
   },
   listCard: {
     gap: spacing.md,

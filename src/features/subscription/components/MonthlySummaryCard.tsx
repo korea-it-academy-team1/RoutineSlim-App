@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Card } from '@/components/common/Card';
+import { WalletCard } from '@/components/common/WalletCard';
 import { Badge } from '@/components/ui/Badge';
 import { colors, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
@@ -12,22 +12,26 @@ type MonthlySummaryCardProps = {
   description: string;
 };
 
+/** 홈 상단 이번 달 총 구독료 — 박음질 테두리가 있는 지갑 모양 카드 */
 export function MonthlySummaryCard({ month, totalPrice, activeCount, description }: MonthlySummaryCardProps) {
   return (
-    <Card style={styles.card}>
+    <WalletCard style={styles.wallet}>
       <View style={styles.heading}>
         <Text style={styles.headingText}>{`${month}월 총 구독료`}</Text>
-        <Badge label={`이용 중 ${activeCount}개`} />
+        <Badge label={`이용 중 ${activeCount}개`} tone="onWallet" />
       </View>
       <Text style={styles.total}>{formatWon(totalPrice)}</Text>
       <Text style={styles.description}>{description}</Text>
-    </Card>
+    </WalletCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  wallet: {
     gap: spacing.sm,
+    paddingTop: 26,
+    paddingHorizontal: 26,
+    paddingBottom: spacing.xxl,
   },
   heading: {
     flexDirection: 'row',
@@ -35,15 +39,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headingText: {
-    ...typography.caption,
-    color: colors.textSubtle,
+    ...typography.body14Regular,
+    color: colors.onWallet,
   },
   total: {
     ...typography.amountXL,
-    color: colors.primary,
+    letterSpacing: -0.8,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
   description: {
-    ...typography.captionSm,
-    color: colors.textSubtle,
+    ...typography.caption,
+    color: colors.onWallet,
   },
 });

@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     color: colors.textTitle,
   },
   count: {
-    color: colors.primary,
+    color: colors.ink,
   },
   empty: {
     ...typography.body13,
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.ink,
   },
   acceptText: {
     ...typography.label,

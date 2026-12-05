@@ -8,6 +8,7 @@ import ChevronRight from '@/assets/icons/chevron-right-muted.svg';
 import CollapseIcon from '@/assets/icons/collapse.svg';
 import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
+import { WalletCard } from '@/components/common/WalletCard';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { groupByDate, type MonthKind, type MonthPayment } from '@/features/payment/utils/monthlyPayments';
 import { SubscriptionRow } from '@/features/subscription/components/SubscriptionRow';
@@ -74,8 +75,9 @@ export function CalendarScreen({
     () => new Map([...byDate].map(([date, list]) => [date, list.map((p) => p.subscription)])),
     [byDate],
   );
-  const renewalCounts = useMemo(
-    () => new Map([...renewals].map(([date, subs]) => [date, subs.length])),
+  // 달력 점은 서비스 대표색 — 어떤 구독이 결제되는 날인지 색으로 구분한다
+  const renewalColors = useMemo(
+    () => new Map([...renewals].map(([date, subs]) => [date, subs.map((s) => s.accent.color)])),
     [renewals],
   );
   const monthCount = monthPayments?.length ?? 0;
@@ -91,15 +93,15 @@ export function CalendarScreen({
   const moveMonth = (delta: number) => onChangeMonth(delta);
 
   // 요약 금액 자리: 불러오는 중 / 실패 / 합계
-  const renderTotal = (style: TextStyle) => {
+  const renderTotal = (style: TextStyle, onWallet = false) => {
     if (errorMessage) {
       return (
         <Pressable accessibilityRole="button" hitSlop={8} onPress={onRetry}>
-          <Text style={styles.summaryError}>{`${errorMessage} 다시 시도`}</Text>
+          <Text style={[styles.summaryError, onWallet && styles.summaryErrorOnWallet]}>{`${errorMessage} 다시 시도`}</Text>
         </Pressable>
       );
     }
-    if (monthPayments === null) return <ActivityIndicator color={colors.primary} />;
+    if (monthPayments === null) return <ActivityIndicator color={onWallet ? colors.white : colors.ink} />;
     return <Text style={style}>{formatWon(monthlyTotal)}</Text>;
   };
   const toggleExpanded = (next: boolean) => {
@@ -199,13 +201,13 @@ export function CalendarScreen({
       {header}
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Card style={styles.summaryCard}>
+        <WalletCard style={styles.summaryCard}>
           <View style={styles.summaryHeading}>
             <Text style={styles.summaryLabel}>{label}</Text>
             <Text style={styles.summaryCount}>{`${monthCount}개 구독`}</Text>
           </View>
-          {renderTotal(styles.summaryTotal)}
-        </Card>
+          {renderTotal(styles.summaryTotal, true)}
+        </WalletCard>
 
         <View {...expandSwipe}>
           <MonthCalendar
@@ -213,7 +215,7 @@ export function CalendarScreen({
             month={month}
             today={today}
             selectedDate={selectedDate}
-            renewalCounts={renewalCounts}
+            renewalColors={renewalColors}
             onPrevMonth={() => moveMonth(-1)}
             onNextMonth={() => moveMonth(1)}
             onPressDay={setSelectedDate}
@@ -230,7 +232,7 @@ export function CalendarScreen({
               {nextPayments.subscriptions.map((subscription, index) => (
                 <Fragment key={subscription.id}>
                   {index > 0 ? <View style={styles.divider} /> : null}
-                  <SubscriptionRow subscription={subscription} />
+                  <SubscriptionRow subscription={subscription} showDDay today={today} />
                 </Fragment>
               ))}
             </Card>
@@ -249,13 +251,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundMuted,
   },
   content: {
-    gap: 14,
+    gap: spacing.lg,
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
   },
   summaryCard: {
-    gap: 5,
+    gap: spacing.xs,
   },
   summaryHeading: {
     flexDirection: 'row',
@@ -263,19 +265,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   summaryLabel: {
-    ...typography.caption,
-    color: colors.textSubtle,
+    ...typography.body14Regular,
+    color: colors.onWallet,
   },
   summaryCount: {
     ...typography.captionSmBold,
-    color: colors.primary,
+    color: colors.white,
   },
   summaryTotal: {
-    ...typography.amountLg,
-    color: colors.textTitle,
+    ...typography.amountXL,
+    letterSpacing: -0.8,
+    color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
   section: {
-    gap: 10,
+    gap: spacing.md,
   },
   nextCard: {
     gap: spacing.md,
@@ -332,11 +336,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     justifyContent: 'center',
     borderRadius: 11,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   compactSummaryBadgeText: {
     ...typography.badge,
-    color: colors.primary,
+    color: colors.ink,
   },
   compactSummaryTotal: {
     ...typography.monthTitle,
@@ -357,14 +361,15 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.textSecondary,
   },
   legendToday: {
     width: 12,
     height: 12,
     marginLeft: 4,
     borderRadius: 6,
-    backgroundColor: colors.primary,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
   },
   legendText: {
     ...typography.tiny,
@@ -373,5 +378,8 @@ const styles = StyleSheet.create({
   summaryError: {
     ...typography.small,
     color: colors.danger,
+  },
+  summaryErrorOnWallet: {
+    color: colors.walletBarOver,
   },
 });

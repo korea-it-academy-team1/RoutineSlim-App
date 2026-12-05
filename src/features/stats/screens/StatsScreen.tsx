@@ -65,7 +65,7 @@ export function StatsScreen({ year, month, kind, items, errorMessage, onRetry, o
       );
     }
     if (items === null) {
-      return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+      return <ActivityIndicator style={styles.loading} color={colors.ink} />;
     }
     if (items.length === 0) {
       return <EmptyState title={text.empty} />;
@@ -103,8 +103,8 @@ export function StatsScreen({ year, month, kind, items, errorMessage, onRetry, o
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="이전 달"
-            hitSlop={10}
             onPress={() => onChangeMonth(-1)}
+            style={styles.monthButton}
           >
             <ChevronLeft width={18} height={18} />
           </Pressable>
@@ -112,8 +112,8 @@ export function StatsScreen({ year, month, kind, items, errorMessage, onRetry, o
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="다음 달"
-            hitSlop={10}
             onPress={() => onChangeMonth(1)}
+            style={styles.monthButton}
           >
             <ChevronRight width={18} height={18} />
           </Pressable>
@@ -131,24 +131,34 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundMuted,
   },
   content: {
-    gap: spacing.lg,
-    paddingTop: spacing.sm,
+    gap: spacing.xl,
+    paddingTop: 0,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
   },
   monthSelector: {
-    height: 30,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 22,
+    gap: spacing.sm,
+  },
+  // 화살표 터치 영역 44
+  monthButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
   },
   monthTitle: {
     ...typography.sectionTitle,
+    minWidth: 112,
+    textAlign: 'center',
     color: colors.textTitle,
+    fontVariant: ['tabular-nums'],
   },
   section: {
-    gap: 10,
+    gap: spacing.md,
   },
   insight: {
     ...typography.meta,

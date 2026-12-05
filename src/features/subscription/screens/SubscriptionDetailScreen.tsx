@@ -152,7 +152,7 @@ function DetailForm({ subscription, payments, busy, actionError, onSave, onChang
           </View>
           <Badge
             label={STATUS_LABEL[status]}
-            tone={status === 'ACTIVE' || status === 'TRIAL' ? 'primary' : 'neutral'}
+            tone={status === 'ACTIVE' || status === 'TRIAL' ? 'positive' : 'neutral'}
           />
         </Card>
 
@@ -232,7 +232,6 @@ function DetailForm({ subscription, payments, busy, actionError, onSave, onChang
               title={status === 'PAUSED' ? '다시 시작' : '다시 구독'}
               disabled={busy}
               onPress={() => onChangeStatus('ACTIVE')}
-              titleStyle={styles.secondaryTitle}
               style={styles.flex}
             />
           ) : (
@@ -242,7 +241,6 @@ function DetailForm({ subscription, payments, busy, actionError, onSave, onChang
               title="일시정지"
               disabled={busy}
               onPress={() => onChangeStatus('PAUSED')}
-              titleStyle={styles.secondaryTitle}
               style={styles.flex}
             />
           )}
@@ -253,7 +251,6 @@ function DetailForm({ subscription, payments, busy, actionError, onSave, onChang
               title="해지"
               disabled={busy}
               onPress={() => onChangeStatus('CANCELED')}
-              titleStyle={styles.secondaryTitle}
               style={styles.flex}
             />
           ) : null}
@@ -263,11 +260,10 @@ function DetailForm({ subscription, payments, busy, actionError, onSave, onChang
         </Text>
         <Button
           size="md"
-          variant="secondary"
+          variant="danger"
           title="구독 삭제"
           disabled={busy}
           onPress={onDelete}
-          titleStyle={styles.deleteTitle}
         />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -372,14 +368,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  secondaryTitle: {
-    color: colors.primary,
-  },
   statusNote: {
     ...typography.meta,
     color: colors.textSubtle,
-  },
-  deleteTitle: {
-    color: colors.danger,
   },
 });

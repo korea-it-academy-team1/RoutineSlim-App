@@ -7,7 +7,7 @@ import { BackHeader } from '@/components/common/BackHeader';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/Button';
 import type { Subscription } from '@/features/subscription/types';
-import { colors, spacing, typography } from '@/theme';
+import { colors, fonts, spacing, typography } from '@/theme';
 import { formatWon } from '@/utils/format';
 
 import type { UsageCheckDto } from '../api/usageApi';
@@ -182,14 +182,14 @@ const styles = StyleSheet.create({
     color: colors.textTitle,
   },
   savingsAmount: {
-    color: colors.primary,
+    color: colors.ink,
   },
   beforeAfter: {
     ...typography.body13,
     color: colors.textBody,
   },
   after: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textTitle,
   },
   button: {

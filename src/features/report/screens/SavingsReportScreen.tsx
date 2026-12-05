@@ -6,6 +6,7 @@ import ChevronLeft from '@/assets/icons/chevron-left-small.svg';
 import ChevronRight from '@/assets/icons/chevron-right-small.svg';
 import { BackHeader } from '@/components/common/BackHeader';
 import { Card } from '@/components/common/Card';
+import { WalletCard } from '@/components/common/WalletCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Badge } from '@/components/ui/Badge';
 import { CATEGORY_META, categoryFromId } from '@/features/subscription/categories';
@@ -65,7 +66,7 @@ export function SavingsReportScreen({
         />
       );
     }
-    if (report === null) return <ActivityIndicator style={styles.loading} color={colors.primary} />;
+    if (report === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
     if (report.firstMonth === null) {
       return (
         <EmptyState
@@ -79,13 +80,11 @@ export function SavingsReportScreen({
 
     return (
       <>
-        <View style={styles.hero}>
-          <View style={[styles.circle, styles.circleSmall]} />
-          <View style={[styles.circle, styles.circleLarge]} />
+        <WalletCard style={styles.hero}>
           <Text style={styles.heroLabel}>{`${Number(month.slice(5, 7))}월 해지 절약`}</Text>
           <Text style={styles.heroAmount}>{`${formatWon(report.monthSavedAmount)} 감량`}</Text>
           <Text style={styles.heroLabel}>{`정리한 구독 ${report.monthCanceledCount}개`}</Text>
-        </View>
+        </WalletCard>
 
         <View style={styles.summaryRow}>
           <Card style={styles.summaryCard}>
@@ -246,37 +245,17 @@ const styles = StyleSheet.create({
   },
 
   hero: {
-    overflow: 'hidden',
     gap: spacing.xs,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xl,
-    borderRadius: radius.xl + 4,
-    backgroundColor: colors.primary,
-  },
-  circle: {
-    position: 'absolute',
-    borderRadius: radius.pill,
-    backgroundColor: colors.dividerOnPrimary,
-  },
-  circleSmall: {
-    width: 90,
-    height: 90,
-    top: -30,
-    right: 40,
-  },
-  circleLarge: {
-    width: 140,
-    height: 140,
-    bottom: -70,
-    right: -40,
   },
   heroLabel: {
     ...typography.body13,
-    color: colors.reportOnPrimary,
+    color: colors.onWallet,
   },
   heroAmount: {
-    ...typography.amountMd,
+    ...typography.amountLg,
+    letterSpacing: -0.6,
     color: colors.white,
+    fontVariant: ['tabular-nums'],
   },
 
   summaryRow: {

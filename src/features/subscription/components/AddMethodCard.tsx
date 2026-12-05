@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import ArrowRightIcon from '@/assets/icons/arrow-right-primary.svg';
+import ArrowRightIcon from '@/assets/icons/arrow-right-ink.svg';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/ui/Badge';
 import { colors, radius, spacing, typography } from '@/theme';
@@ -22,7 +22,7 @@ export function AddMethodCard({ icon, title, description, badge, onPress }: AddM
         <Card style={[styles.card, pressed && styles.pressed]}>
           <View style={styles.heading}>
             <View style={styles.iconBox}>{icon}</View>
-            {badge ? <Badge label={badge} /> : null}
+            {badge ? <Badge label={badge} tone="strong" /> : null}
           </View>
           <View style={styles.texts}>
             <View style={styles.titleRow}>
@@ -43,7 +43,8 @@ const styles = StyleSheet.create({
     padding: 22,
   },
   pressed: {
-    opacity: 0.85,
+    transform: [{ scale: 0.99 }],
+    opacity: 0.92,
   },
   heading: {
     flexDirection: 'row',
@@ -56,7 +57,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.xl,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   texts: {
     gap: 7,

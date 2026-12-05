@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surfaceButton,
   },
   authorName: {
     ...typography.captionSmBold,
