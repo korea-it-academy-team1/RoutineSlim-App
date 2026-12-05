@@ -6,6 +6,7 @@ import {
   getSubscription,
   updateSubscription,
 } from '@/features/subscription/api/subscriptionApi';
+import { useMyInfo } from '@/features/my/hooks/useMyInfo';
 import { CATEGORY_ID } from '@/features/subscription/categories';
 import { useActiveSubscriptions } from '@/features/subscription/hooks/useSubscriptions';
 import {
@@ -22,6 +23,7 @@ import { BILLING_CYCLE_DTO } from '@/features/subscription/utils/billingForm';
  */
 export default function ManualSubscriptionRoute() {
   const { subscriptions } = useActiveSubscriptions();
+  const { info } = useMyInfo();
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
 
@@ -66,6 +68,7 @@ export default function ManualSubscriptionRoute() {
   return (
     <ManualSubscriptionScreen
       subscriptions={subscriptions}
+      monthlyBudget={info?.monthlyBudget}
       onBack={goBack}
       onSubmit={submit}
       submitting={submitting}

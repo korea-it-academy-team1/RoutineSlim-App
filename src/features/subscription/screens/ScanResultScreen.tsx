@@ -16,6 +16,7 @@ import type { DateKey } from '@/utils/date';
 import { formatWon } from '@/utils/format';
 
 import { CATEGORY_META, CATEGORY_ORDER, categoryFromId } from '../categories';
+import { BudgetImpactNotice } from '../components/BudgetImpactNotice';
 import { DatePickerSheet } from '../components/DatePickerSheet';
 import { ServiceLogoView } from '../components/ServiceLogoView';
 import { ServiceNameField } from '../components/ServiceNameField';
@@ -64,11 +65,14 @@ type ScanResultScreenProps = {
   submitting?: boolean;
   /** 저장 실패 안내 */
   errorMessage?: string;
+  /** [월 예산 연계 - 권기쁨] 마이 > 월 예산. 있으면 예산 초과 여부를 안내 */
+  monthlyBudget?: number | null;
 };
 
 export function ScanResultScreen({
   result,
   subscriptions,
+  monthlyBudget,
   onBack,
   onPreviewSource,
   onSubmit,
@@ -432,6 +436,14 @@ export function ScanResultScreen({
               </View>
             </View>
           ) : null}
+
+          <BudgetImpactNotice
+            monthlyBudget={monthlyBudget}
+            subscriptions={subscriptions}
+            price={price}
+            cycle={cycle}
+            replacingId={existing && duplicateChoice === 'update' ? existing.id : undefined}
+          />
 
           {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
 

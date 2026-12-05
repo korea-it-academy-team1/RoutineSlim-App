@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackHeader } from '@/components/common/BackHeader';
 import { EmptyState } from '@/components/common/EmptyState';
 import { createSubscription, getSubscription, updateSubscription } from '@/features/subscription/api/subscriptionApi';
+import { useMyInfo } from '@/features/my/hooks/useMyInfo';
 import { CATEGORY_ID } from '@/features/subscription/categories';
 import { useActiveSubscriptions } from '@/features/subscription/hooks/useSubscriptions';
 import { useScanStore } from '@/features/subscription/scanStore';
@@ -24,6 +25,7 @@ export default function ScanResultRoute() {
   const result = useScanStore((state) => state.result);
   const clear = useScanStore((state) => state.clear);
   const { subscriptions } = useActiveSubscriptions();
+  const { info } = useMyInfo();
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
 
@@ -86,6 +88,7 @@ export default function ScanResultRoute() {
     <ScanResultScreen
       result={result}
       subscriptions={subscriptions}
+      monthlyBudget={info?.monthlyBudget}
       onBack={goBack}
       onSubmit={submit}
       submitting={submitting}
