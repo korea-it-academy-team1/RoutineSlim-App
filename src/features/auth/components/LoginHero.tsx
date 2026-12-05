@@ -1,119 +1,128 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { WalletCard } from '@/components/common/WalletCard';
 import { getServiceBrand } from '@/features/subscription/serviceBrands';
 import { colors, fonts, radius, spacing, typography } from '@/theme';
 
-type LoginHeroProps = {
-  savingsAmount: string;
-};
-
-/** 지갑에 꽂힌 구독 카드 (장식). 윗줄만 보인다 */
-const TUCKED_CARDS = [
-  { name: '넷플릭스', price: '17,000원', inset: 34, top: 4 },
-  { name: 'iCloud+', price: '1,100원', inset: 24, top: 40 },
-  { name: '스포티파이', price: '10,900원', inset: 14, top: 76 },
+/** 지갑 안에 떠다니는 구독 아이콘 (장식). 크기가 작을수록 뒤에 있는 것처럼 흐리게 */
+const FLOATERS = [
+  { name: '넷플릭스', left: '4%', top: 16, size: 48, duration: 2800, delay: 0, rise: 7, tilt: -6 },
+  { name: '스포티파이', left: '30%', top: 44, size: 40, duration: 3200, delay: 400, rise: 8, tilt: 5 },
+  { name: 'YouTube Premium', left: '56%', top: 8, size: 44, duration: 3000, delay: 900, rise: 7, tilt: -4 },
+  { name: '디즈니+', left: '80%', top: 46, size: 38, duration: 3400, delay: 1200, rise: 6, tilt: 5 },
 ] as const;
 
-/** 카드가 지갑 위로 올라와 보이는 높이 */
-const CARDS_AREA = 120;
+/** 아이콘이 떠다니는 영역 높이 */
+const FLOAT_AREA = 96;
 
-/** 로그인 상단 — 구독 카드가 꽂힌 지갑 */
-export function LoginHero({ savingsAmount }: LoginHeroProps) {
+/** 로그인 상단 — 구독 아이콘이 떠다니는 큰 지갑 */
+export function LoginHero() {
   return (
-    <View style={styles.container}>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
-        {TUCKED_CARDS.map(({ name, price, inset, top }) => (
-          <TuckedCard key={name} name={name} price={price} style={{ left: inset, right: inset, top }} />
+    <WalletCard style={styles.wallet}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.floatArea}>
+        {FLOATERS.map((f) => (
+          <Floater key={f.name} {...f} />
         ))}
       </View>
 
-      <WalletCard style={styles.wallet}>
+      <View style={styles.texts}>
         <Text style={styles.brand}>루틴슬림</Text>
         <Text accessibilityRole="header" style={styles.title}>
           흩어진 구독, 한 지갑에
         </Text>
-        <Text style={styles.subtitle}>{`로그인하고 이번 달 ${savingsAmount}원을 확인하세요`}</Text>
-      </WalletCard>
-    </View>
+        <Text style={styles.subtitle}>결제일은 미리 알려 주고, 안 쓰는 구독은 찾아 드려요</Text>
+      </View>
+    </WalletCard>
   );
 }
 
-function TuckedCard({ name, price, style }: { name: string; price: string; style: { left: number; right: number; top: number } }) {
+type FloaterProps = {
+  name: string;
+  left: DimensionValue;
+  top: number;
+  size: number;
+  duration: number;
+  delay: number;
+  rise: number;
+  tilt: number;
+};
+
+/** 위아래로 천천히 떠오르며 살짝 기우는 아이콘. 동작 줄이기 설정이면 멈춰 있다 */
+function Floater({ name, left, top, size, duration, delay, rise, tilt }: FloaterProps) {
+  const reduceMotion = useReducedMotion();
+  const progress = useSharedValue(0.5);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    progress.value = withDelay(
+      delay,
+      withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true),
+    );
+    return () => cancelAnimation(progress);
+  }, [reduceMotion, delay, duration, progress]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: (0.5 - progress.value) * 2 * rise },
+      { rotate: `${(progress.value - 0.5) * 2 * tilt}deg` },
+    ],
+  }));
+
   const { logo } = getServiceBrand(name);
-  const dark = isDark(logo.background);
-  const textColor = dark ? colors.white : colors.textPrimary;
+  // 서비스 로고 표의 크기(36px 칸 기준)를 아이콘 크기에 맞춰 키운다 — 가로로 긴 로고도 같은 비율로
+  const iconSize = logo.kind === 'icon' ? (logo.size / 36) * size : 0;
 
   return (
-    <View style={[styles.card, style, { backgroundColor: logo.background }]}>
-      <View style={[styles.mark, { backgroundColor: dark ? colors.onWalletChip : colors.white }]}>
-        {logo.kind === 'text' ? (
-          <Text allowFontScaling={false} style={[styles.markText, { color: logo.color }]}>
-            {logo.text}
-          </Text>
-        ) : (
-          <logo.Icon width={16} height={16} />
-        )}
-      </View>
-      <Text allowFontScaling={false} style={[styles.cardName, { color: textColor }]}>
-        {name}
-      </Text>
-      <Text allowFontScaling={false} style={[styles.cardPrice, { color: textColor }]}>
-        {price}
-      </Text>
-    </View>
+    <Animated.View
+      style={[
+        styles.floater,
+        { left, top, width: size, height: size, borderRadius: size * 0.28, backgroundColor: logo.background },
+        animatedStyle,
+      ]}
+    >
+      {logo.kind === 'text' ? (
+        <Text allowFontScaling={false} style={[styles.floaterText, { color: logo.color, fontSize: size * 0.42 }]}>
+          {logo.text}
+        </Text>
+      ) : (
+        <logo.Icon width={iconSize} height={iconSize} />
+      )}
+    </Animated.View>
   );
-}
-
-/** 카드 배경이 어두우면 흰 글자 */
-function isDark(hex: string) {
-  const value = parseInt(hex.replace('#', ''), 16);
-  const r = (value >> 16) & 255;
-  const g = (value >> 8) & 255;
-  const b = value & 255;
-  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingTop: CARDS_AREA,
+  wallet: {
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
   },
-  card: {
+  floatArea: {
+    height: FLOAT_AREA,
+  },
+  floater: {
     position: 'absolute',
-    height: 96,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: 14,
-    borderRadius: radius.lg,
-  },
-  mark: {
-    width: 26,
-    height: 26,
-    borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.onWalletChip,
+    borderRadius: radius.md,
   },
-  markText: {
-    fontSize: 14,
+  floaterText: {
     fontFamily: fonts.bold,
   },
-  cardName: {
-    flex: 1,
-    fontSize: 14,
-    lineHeight: 26,
-    fontFamily: fonts.semibold,
-  },
-  cardPrice: {
-    fontSize: 14,
-    lineHeight: 26,
-    fontFamily: fonts.bold,
-    fontVariant: ['tabular-nums'],
-  },
-  wallet: {
+  texts: {
     gap: 6,
-    paddingBottom: spacing.xxl,
   },
   brand: {
     ...typography.body13Medium,
@@ -129,6 +138,5 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.body14Regular,
     color: colors.onWallet,
-    fontVariant: ['tabular-nums'],
   },
 });
