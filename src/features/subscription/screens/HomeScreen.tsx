@@ -15,11 +15,15 @@ import { colors, spacing, typography } from '@/theme';
 
 import { MonthlySummaryCard } from '../components/MonthlySummaryCard';
 import { SubscriptionRow } from '../components/SubscriptionRow';
+import type { BudgetStatus } from '../utils/budget';
 import type { HomeSummary } from '../utils/homeSummary';
 
 type HomeScreenProps = {
   /** 처음 불러오기 전에는 null */
   summary: HomeSummary | null;
+  /** [월 예산 연계 - 권기쁨] null: 예산 미설정, undefined: 아직 모름 */
+  budget?: BudgetStatus | null;
+  onPressBudget?: () => void;
   loading?: boolean;
   /** 있으면 오류 안내 + 다시 시도 */
   errorMessage?: string;
@@ -32,6 +36,8 @@ type HomeScreenProps = {
 
 export function HomeScreen({
   summary,
+  budget,
+  onPressBudget,
   loading = false,
   errorMessage,
   onRetry,
@@ -83,6 +89,8 @@ export function HomeScreen({
                 totalPrice={summary.totalPrice}
                 activeCount={summary.activeCount}
                 description={summary.description}
+                budget={budget}
+                onPressBudget={onPressBudget}
               />
 
               <View style={styles.section}>

@@ -98,8 +98,10 @@ export type PostRequestDto = {
 };
 
 /** 게시판 글 목록 (최신순). size 1~50 */
-export async function getPosts(board: CommunityBoardDto, page = 0, size = 20): Promise<PostDto[]> {
-  return authorizedRequest<PostDto[]>(`${BASE}?board=${board}&page=${page}&size=${size}`);
+/** [커뮤니티 검색 - 권기쁨] keyword 가 있으면 제목·내용·서비스 이름으로 검색 (서버 50자까지) */
+export async function getPosts(board: CommunityBoardDto, page = 0, size = 20, keyword?: string): Promise<PostDto[]> {
+  const search = keyword?.trim() ? `&keyword=${encodeURIComponent(keyword.trim())}` : '';
+  return authorizedRequest<PostDto[]>(`${BASE}?board=${board}&page=${page}&size=${size}${search}`);
 }
 
 export async function getPost(postId: string): Promise<PostDto> {

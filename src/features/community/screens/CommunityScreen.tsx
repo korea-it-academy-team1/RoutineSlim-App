@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/common/PageHeader';
 import { FAB_CONTENT_INSET, FloatingActionButton } from '@/components/ui/FloatingActionButton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography } from '@/theme';
 
 import { BOARD_OPTIONS } from '../boards';
 import { GeneralPostCard } from '../components/GeneralPostCard';
@@ -25,6 +25,15 @@ type CommunityScreenProps = {
   errorMessage?: string;
   onRetry?: () => void;
   onPressSearch?: () => void;
+  /** [커뮤니티 검색 - 권기쁨] 검색창이 열려 있는지 (🔍 를 누르면 열린다) */
+  searchOpen?: boolean;
+  /** 검색창에 입력한 글자 */
+  searchQuery?: string;
+  onChangeSearchQuery?: (text: string) => void;
+  /** 검색창 닫기 (검색어도 지운다) */
+  onCloseSearch?: () => void;
+  /** 실제로 검색한 글자 (결과가 없을 때 문구에 쓴다) */
+  searchedKeyword?: string;
   onPressServiceFilter?: () => void;
   onPressSort?: () => void;
   onPressPost?: (post: CommunityPost) => void;
@@ -38,6 +47,11 @@ export function CommunityScreen({
   errorMessage,
   onRetry,
   onPressSearch,
+  searchOpen = false,
+  searchQuery = '',
+  onChangeSearchQuery,
+  onCloseSearch,
+  searchedKeyword = '',
   onPressServiceFilter,
   onPressSort,
   onPressPost,
@@ -59,6 +73,9 @@ export function CommunityScreen({
       );
     }
     if (posts === null) return <ActivityIndicator style={styles.loading} color={colors.ink} />;
+    if (searchedKeyword.trim()) {
+      return <Text style={styles.empty}>{`'${searchedKeyword.trim()}' 검색 결과가 없어요`}</Text>;
+    }
     return <Text style={styles.empty}>아직 게시글이 없어요</Text>;
   };
 
@@ -67,11 +84,38 @@ export function CommunityScreen({
       <PageHeader
         title="커뮤니티"
         right={
-          <Pressable accessibilityRole="button" accessibilityLabel="검색" onPress={onPressSearch} style={styles.iconButton}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={searchOpen ? '검색 닫기' : '검색'}
+            onPress={searchOpen ? onCloseSearch : onPressSearch}
+            style={styles.iconButton}
+          >
             <SearchIcon width={22} height={22} />
           </Pressable>
         }
       />
+
+      {searchOpen ? (
+        <View style={styles.searchRow}>
+          <View style={styles.searchBox}>
+            <SearchIcon width={16} height={16} />
+            <TextInput
+              value={searchQuery}
+              onChangeText={onChangeSearchQuery}
+              placeholder="제목, 내용, 서비스 이름으로 검색"
+              placeholderTextColor={colors.textPlaceholder}
+              autoFocus
+              returnKeyType="search"
+              maxLength={50}
+              accessibilityLabel="커뮤니티 검색어"
+              style={styles.searchInput}
+            />
+          </View>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={onCloseSearch}>
+            <Text style={styles.searchCancel}>취소</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View style={styles.body}>
         <FlatList
@@ -135,6 +179,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 22,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.sm,
+  },
+  searchBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  searchInput: {
+    ...typography.small,
+    flex: 1,
+    color: colors.textTitle,
+    paddingVertical: 0,
+  },
+  searchCancel: {
+    ...typography.small,
+    color: colors.textSubtle,
   },
   content: {
     paddingTop: spacing.sm,

@@ -17,6 +17,9 @@ import { colors, spacing, typography } from '@/theme';
 
 import type { ChatBubble } from '../hooks/useChat';
 
+/** 챗봇 이름. 서버 ChatbotServiceImpl 의 안내문 이름과 같게 둔다 */
+const BOT_NAME = '구름이';
+
 const SAMPLE_QUESTIONS = [
   '구독은 어떻게 추가해요?',
   '결제 알림은 어떻게 설정해요?',
@@ -71,7 +74,7 @@ export function ChatScreen({
 
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyTitle}>루틴슬림 AI 도우미에게 물어보세요</Text>
+        <Text style={styles.emptyTitle}>{BOT_NAME}에게 물어보세요</Text>
         <Text style={styles.emptyDescription}>
           구독 등록, 결제일 알림, 정리 기능 등 앱 이용 방법을 안내해 드려요.
         </Text>
@@ -96,8 +99,11 @@ export function ChatScreen({
     const isUser = item.role === 'user';
     return (
       <View style={[styles.bubbleRow, isUser ? styles.userRow : styles.assistantRow]}>
-        <View style={[styles.bubble, isUser ? styles.userBubble : styles.assistantBubble]}>
-          <Text style={[styles.bubbleText, isUser ? styles.userText : styles.assistantText]}>{item.content}</Text>
+        <View style={isUser ? styles.userColumn : styles.assistantColumn}>
+          {isUser ? null : <Text style={styles.botName}>{BOT_NAME}</Text>}
+          <View style={[styles.bubble, isUser ? styles.userBubble : styles.assistantBubble]}>
+            <Text style={[styles.bubbleText, isUser ? styles.userText : styles.assistantText]}>{item.content}</Text>
+          </View>
         </View>
       </View>
     );
@@ -127,9 +133,12 @@ export function ChatScreen({
             <View style={styles.footerArea}>
               {sending ? (
                 <View style={[styles.bubbleRow, styles.assistantRow]}>
-                  <View style={[styles.bubble, styles.assistantBubble, styles.typingBubble]}>
-                    <ActivityIndicator size="small" color={colors.ink} />
-                    <Text style={styles.typingText}>답변 작성 중...</Text>
+                  <View style={styles.assistantColumn}>
+                    <Text style={styles.botName}>{BOT_NAME}</Text>
+                    <View style={[styles.bubble, styles.assistantBubble, styles.typingBubble]}>
+                      <ActivityIndicator size="small" color={colors.ink} />
+                      <Text style={styles.typingText}>답변 작성 중...</Text>
+                    </View>
                   </View>
                 </View>
               ) : null}
@@ -244,8 +253,24 @@ const styles = StyleSheet.create({
   assistantRow: {
     justifyContent: 'flex-start',
   },
-  bubble: {
+  // 말풍선 최대 너비(80%)를 이 묶음이 대신 갖는다
+  userColumn: {
     maxWidth: '80%',
+    alignItems: 'flex-end',
+  },
+  assistantColumn: {
+    maxWidth: '80%',
+    alignItems: 'flex-start',
+  },
+  botName: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    marginBottom: 4,
+    marginLeft: 4,
+  },
+  bubble: {
+    maxWidth: '100%',
     borderRadius: 16,
     paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.md + 2,

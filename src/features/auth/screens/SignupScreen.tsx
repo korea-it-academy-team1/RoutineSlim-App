@@ -55,6 +55,7 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.subtitle}>계정을 만들고 구독 관리를 시작하세요.</Text>
+          <Text style={styles.hint}>이메일과 전화번호는 아이디·비밀번호를 찾을 때 사용해요.</Text>
 
           <View style={styles.form}>
             <TextField
@@ -98,7 +99,7 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
               maxLength={50}
             />
             <TextField
-              label="이메일 (선택)"
+              label="이메일 *"
               placeholder="example@email.com"
               value={form.email}
               onChangeText={update('email')}
@@ -109,7 +110,7 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
               maxLength={255}
             />
             <TextField
-              label="전화번호 (선택)"
+              label="전화번호 *"
               placeholder="010-1234-5678"
               value={form.phone}
               onChangeText={update('phone')}
@@ -153,6 +154,11 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.caption,
     color: colors.textMuted,
+  },
+  hint: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
   },
   form: {
     marginTop: 19,

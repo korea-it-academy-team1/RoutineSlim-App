@@ -39,16 +39,17 @@ export function login(credentials: LoginCredentials) {
 }
 
 /**
- * 서버 SignupRequestDTO. 서버는 아이디 중복만 검사하므로 나머지 확인은 앱(SignupScreen)이 한다.
+ * 서버 SignupRequestDTO. 서버는 아이디·이메일 중복과 이메일·전화번호 필수·형식을 검사하고(400),
+ * 나머지 확인은 앱(signupForm.ts)이 한다.
  * - memberName 50자, name 50자, email 255자, phone 30자 이하 (DB 컬럼 크기)
- * - email 은 DB 에서 UNIQUE 라 빈 문자열 대신 null 로 보낸다 (빈 문자열 두 개는 중복이 된다)
+ * - [회원가입 필수값 - 권기쁨] email·phone 은 아이디·비밀번호 찾기에 쓰므로 필수
  */
 export type SignupRequest = {
   memberName: string;
   memberPassword: string;
   name: string;
-  email: string | null;
-  phone: string | null;
+  email: string;
+  phone: string;
 };
 
 /**
