@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { colors, spacing, typography } from '@/theme';
 
+import { SignupHero } from '../components/SignupHero';
 import type { SignupForm } from '../utils/signupForm';
 
 type SignupScreenProps = {
@@ -41,8 +42,8 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
-      hitSlop={8}
       onPress={() => setShowPassword((v) => !v)}
+      style={styles.eyeButton}
     >
       <EyeIcon width={19.7} height={9.95} />
     </Pressable>
@@ -54,12 +55,14 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.subtitle}>계정을 만들고 구독 관리를 시작하세요.</Text>
-          <Text style={styles.hint}>이메일과 전화번호는 아이디·비밀번호를 찾을 때 사용해요.</Text>
+          <SignupHero />
 
-          <View style={styles.form}>
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              계정
+            </Text>
             <TextField
-              label="아이디 *"
+              label="아이디"
               placeholder="아이디 입력"
               value={form.memberName}
               onChangeText={update('memberName')}
@@ -70,8 +73,8 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
               leftIcon={<UserIcon width={15.7} height={17.2} />}
             />
             <TextField
-              label="비밀번호 *"
-              placeholder="8자 이상"
+              label="비밀번호"
+              placeholder="비밀번호 입력"
               value={form.password}
               onChangeText={update('password')}
               secureTextEntry={!showPassword}
@@ -79,9 +82,10 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
               autoComplete="new-password"
               leftIcon={<LockIcon width={14.7} height={18.2} />}
               rightAccessory={eyeToggle}
+              helper="8자 이상 입력해 주세요"
             />
             <TextField
-              label="비밀번호 확인 *"
+              label="비밀번호 확인"
               placeholder="비밀번호 다시 입력"
               value={form.passwordConfirm}
               onChangeText={update('passwordConfirm')}
@@ -90,8 +94,17 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
               autoComplete="new-password"
               leftIcon={<LockIcon width={14.7} height={18.2} />}
             />
+          </View>
+
+          <View style={styles.section}>
+            <View>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>
+                내 정보
+              </Text>
+              <Text style={styles.sectionHint}>이메일과 전화번호는 아이디·비밀번호를 찾을 때 써요</Text>
+            </View>
             <TextField
-              label="이름 *"
+              label="이름"
               placeholder="이름 입력"
               value={form.name}
               onChangeText={update('name')}
@@ -99,7 +112,7 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
               maxLength={50}
             />
             <TextField
-              label="이메일 *"
+              label="이메일"
               placeholder="example@email.com"
               value={form.email}
               onChangeText={update('email')}
@@ -110,7 +123,7 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
               maxLength={255}
             />
             <TextField
-              label="전화번호 *"
+              label="전화번호"
               placeholder="010-1234-5678"
               value={form.phone}
               onChangeText={update('phone')}
@@ -120,19 +133,24 @@ export function SignupScreen({ onBack, onSubmit, errorMessage, submitting = fals
             />
           </View>
 
+          <Text style={styles.requiredNote}>모든 항목을 입력해야 가입할 수 있어요</Text>
+
           {errorMessage ? (
             <Text style={styles.error} accessibilityRole="alert">
               {errorMessage}
             </Text>
           ) : null}
 
+        </ScrollView>
+
+        {/* 가입 버튼은 하단 고정 — 스크롤해도 늘 보인다 */}
+        <View style={styles.bottomBar}>
           <Button
             title={submitting ? '가입 중...' : '가입하기'}
-            style={styles.submit}
             disabled={submitting}
             onPress={() => onSubmit(form)}
           />
-        </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -147,29 +165,48 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    gap: 28,
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
   },
-  subtitle: {
-    ...typography.caption,
-    color: colors.textMuted,
+  section: {
+    gap: spacing.lg,
   },
-  hint: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: spacing.xs,
+  sectionTitle: {
+    ...typography.cardTitle,
+    fontSize: 16,
+    lineHeight: 22,
+    color: colors.textTitle,
   },
-  form: {
-    marginTop: 19,
-    gap: 13,
+  sectionHint: {
+    ...typography.caption12,
+    marginTop: 2,
+    color: colors.textSecondary,
+  },
+  // 비밀번호 보기 아이콘 터치 영역 44 (입력칸 오른쪽 여백만큼 바깥으로)
+  eyeButton: {
+    width: 44,
+    height: 44,
+    marginRight: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  requiredNote: {
+    ...typography.caption12,
+    marginTop: -12,
+    color: colors.textSecondary,
   },
   error: {
     ...typography.caption,
     color: colors.danger,
-    marginTop: spacing.sm,
   },
-  submit: {
-    marginTop: spacing.lg,
+  bottomBar: {
+    paddingTop: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    backgroundColor: colors.background,
   },
 });

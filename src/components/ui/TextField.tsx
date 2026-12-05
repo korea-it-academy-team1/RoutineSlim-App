@@ -7,9 +7,11 @@ type TextFieldProps = TextInputProps & {
   label: string;
   leftIcon?: ReactNode;
   rightAccessory?: ReactNode;
+  /** 입력칸 아래 안내 문구 (예: 8자 이상 입력해 주세요). 스크린리더는 힌트로 읽는다 */
+  helper?: string;
 };
 
-export function TextField({ label, leftIcon, rightAccessory, style, ...inputProps }: TextFieldProps) {
+export function TextField({ label, leftIcon, rightAccessory, helper, style, ...inputProps }: TextFieldProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
@@ -17,11 +19,14 @@ export function TextField({ label, leftIcon, rightAccessory, style, ...inputProp
         {leftIcon ? <View style={styles.iconSlot}>{leftIcon}</View> : null}
         <TextInput
           placeholderTextColor={colors.textPlaceholder}
+          accessibilityLabel={label}
+          accessibilityHint={helper}
           style={[styles.input, style]}
           {...inputProps}
         />
         {rightAccessory}
       </View>
+      {helper ? <Text style={styles.helper}>{helper}</Text> : null}
     </View>
   );
 }
@@ -29,6 +34,11 @@ export function TextField({ label, leftIcon, rightAccessory, style, ...inputProp
 const styles = StyleSheet.create({
   container: {
     gap: 7,
+  },
+  helper: {
+    ...typography.caption12,
+    paddingLeft: spacing.xs,
+    color: colors.textSecondary,
   },
   label: {
     ...typography.label,
