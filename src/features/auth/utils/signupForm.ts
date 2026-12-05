@@ -21,6 +21,9 @@ const MIN_PASSWORD_LENGTH = 8;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[0-9-]+$/;
+/** 하이픈을 뺀 전화번호 자릿수 (서버 AuthServiceImpl 과 같음) */
+const PHONE_DIGITS_MIN = 10;
+const PHONE_DIGITS_MAX = 11;
 
 /** UTF-8 바이트 수 (TextEncoder 없이) */
 function utf8Length(text: string) {
@@ -49,18 +52,27 @@ export function validateSignup(form: SignupForm): string | null {
   if (utf8Length(form.password) > MAX_PASSWORD_BYTES) return '비밀번호가 너무 길어요. (영문 기준 72자 이하)';
   if (form.password !== form.passwordConfirm) return '비밀번호가 일치하지 않아요.';
   if (name.length > MAX_NAME) return `이름은 ${MAX_NAME}자 이하로 입력해 주세요.`;
-  if (email && (email.length > MAX_EMAIL || !EMAIL_PATTERN.test(email))) return '이메일 형식을 확인해 주세요.';
-  if (phone && (phone.length > MAX_PHONE || !PHONE_PATTERN.test(phone))) return '전화번호는 숫자와 - 만 입력해 주세요.';
+  // [회원가입 필수값 - 권기쁨] 아이디·비밀번호 찾기에 쓰므로 이메일·전화번호 필수
+  if (!email || !phone) return '이메일과 전화번호를 입력해 주세요.';
+  if (email.length > MAX_EMAIL || !EMAIL_PATTERN.test(email)) return '이메일 형식을 확인해 주세요.';
+  const phoneDigits = phone.replace(/-/g, '').length;
+  if (
+    phone.length > MAX_PHONE ||
+    !PHONE_PATTERN.test(phone) ||
+    phoneDigits < PHONE_DIGITS_MIN ||
+    phoneDigits > PHONE_DIGITS_MAX
+  )
+    return '전화번호는 숫자와 - 로 10~11자리를 입력해 주세요.';
   return null;
 }
 
-/** 화면 입력값 → 서버 요청. 선택 항목이 비었으면 null (email 은 DB UNIQUE) */
+/** 화면 입력값 → 서버 요청. validateSignup 을 통과한 값만 넘어온다 */
 export function toSignupRequest(form: SignupForm): SignupRequest {
   return {
     memberName: form.memberName.trim(),
     memberPassword: form.password,
     name: form.name.trim(),
-    email: form.email.trim() || null,
-    phone: form.phone.trim() || null,
+    email: form.email.trim(),
+    phone: form.phone.trim(),
   };
 }
