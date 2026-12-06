@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { ApiError } from '@/api/client';
@@ -42,6 +42,8 @@ import { useGoogleLogin } from '@/features/auth/social/useGoogleLogin';
  * 테스트 계정: 아이디 admin / 비밀번호 qwert123!@ (서버 V3__insert_admin_member.sql)
  */
 export default function LoginRoute() {
+  // [계정 찾기] 비밀번호 재설정을 마치고 돌아오면 안내 문구
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
   const signIn = useAuthStore((state) => state.signIn);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -124,6 +126,9 @@ export default function LoginRoute() {
       onLogin={handleLogin}
       onSocialLogin={handleSocialLogin}
       onSignUp={() => router.push('/signup')}
+      onFindId={() => router.push('/find-id')}
+      onResetPassword={() => router.push('/reset-password')}
+      noticeMessage={notice === 'password-reset' ? '비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.' : null}
       errorMessage={errorMessage}
       submitting={submitting}
     />
