@@ -5,7 +5,7 @@
 /** 인증번호 자릿수 (숫자) */
 export const CODE_LENGTH = 6;
 /** 인증번호를 보낸 뒤 유효 시간. 지나면 처음 단계로 돌아간다 */
-export const CODE_VALID_MS = 60 * 60 * 1000;
+export const CODE_VALID_MS = 5 * 60 * 1000;
 /** 인증번호 다시 보내기 최대 횟수 */
 export const MAX_RESEND = 3;
 

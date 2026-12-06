@@ -111,7 +111,7 @@ export function socialLogin(provider: ServerSocialProvider, credential: SocialCr
 /*
  * [계정 찾기] 아이디 찾기·비밀번호 재설정 (로그인 없이 호출)
  *   POST /auth/find-id              { name, email }           → 아이디 (일부를 가린 문자열)
- *   POST /auth/password/send-code   { memberName, email }     → 본문 없음. 이메일로 6자리 인증번호 발송 (유효 1시간, 다시 보내기 3회)
+ *   POST /auth/password/send-code   { memberName, email }     → 본문 없음. 이메일로 6자리 인증번호 발송 (유효 5분, 다시 보내기 3회)
  *   POST /auth/password/verify-code { memberName, email, code } → 임시 토큰 문자열
  *   POST /auth/password/reset       { resetToken, newPassword } → 본문 없음
  *
