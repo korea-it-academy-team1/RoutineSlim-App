@@ -21,8 +21,12 @@ type LoginScreenProps = {
   onSocialLogin?: (provider: SocialProvider) => void;
   onBiometricLogin?: () => void;
   onResetPassword?: () => void;
+  /** [계정 찾기] 아이디 찾기 */
+  onFindId?: () => void;
   onSignUp?: () => void;
-  
+  /** 오류가 아닌 안내 (예: 비밀번호 재설정 완료) */
+  noticeMessage?: string | null;
+
   errorMessage?: string | null;
   submitting?: boolean;
 };
@@ -32,7 +36,9 @@ export function LoginScreen({
   onSocialLogin,
   onBiometricLogin,
   onResetPassword,
+  onFindId,
   onSignUp,
+  noticeMessage,
   errorMessage,
   submitting = false
 }: LoginScreenProps) {
@@ -80,10 +86,22 @@ export function LoginScreen({
 
         <View style={styles.optionsRow}>
           <Checkbox label="로그인 상태 유지" checked={keepLoggedIn} onChange={setKeepLoggedIn} />
-          <Pressable accessibilityRole="link" onPress={onResetPassword} style={styles.textButton}>
-            <Text style={styles.resetPassword}>비밀번호 재설정</Text>
-          </Pressable>
+          <View style={styles.findLinks}>
+            <Pressable accessibilityRole="link" onPress={onFindId} style={styles.textButton}>
+              <Text style={styles.resetPassword}>아이디 찾기</Text>
+            </Pressable>
+            <View style={styles.findDivider} />
+            <Pressable accessibilityRole="link" onPress={onResetPassword} style={styles.textButton}>
+              <Text style={styles.resetPassword}>비밀번호 재설정</Text>
+            </Pressable>
+          </View>
         </View>
+
+        {noticeMessage ? (
+          <Text style={styles.notice} accessibilityLiveRegion="polite">
+            {noticeMessage}
+          </Text>
+        ) : null}
 
         {errorMessage ? (
           <Text style={styles.error} accessibilityRole="alert">
@@ -153,6 +171,21 @@ const styles = StyleSheet.create({
   textButton: {
     minHeight: 44,
     justifyContent: 'center',
+  },
+  findLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  findDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: colors.divider,
+  },
+  notice: {
+    ...typography.caption,
+    color: colors.positive,
+    marginTop: spacing.sm,
   },
   resetPassword: {
     ...typography.body13Medium,

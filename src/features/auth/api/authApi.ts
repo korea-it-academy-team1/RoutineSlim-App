@@ -107,3 +107,40 @@ export function socialLogin(provider: ServerSocialProvider, credential: SocialCr
 //export function logout(refreshToken: string) {
 //  return request<void>('/auth/logout', { method: 'POST', body: { refreshToken } });
 //}
+
+/*
+ * [계정 찾기] 아이디 찾기·비밀번호 재설정 (로그인 없이 호출)
+ *   POST /auth/find-id              { name, email }           → 아이디 (일부를 가린 문자열)
+ *   POST /auth/password/send-code   { memberName, email }     → 본문 없음. 이메일로 6자리 인증번호 발송 (유효 5분, 다시 보내기 3회)
+ *   POST /auth/password/verify-code { memberName, email, code } → 임시 토큰 문자열
+ *   POST /auth/password/reset       { resetToken, newPassword } → 본문 없음
+ *
+ * 오류는 ProblemDetail detail 문구를 그대로 화면에 보여 준다
+ *   '존재하지 않는 계정입니다' / '인증번호를 다시 확인하세요' / '시간초과되어 초기화면으로 이동합니다'
+ *
+ * 요청 필드 이름과 응답 형식은 서버 구현 전 합의안이다. 서버가 다르게 만들면 이 아래만 고친다.
+ */
+
+export type FindIdRequest = { name: string; email: string };
+
+/** 아이디 찾기 → 아이디 (서버가 일부를 가려서 준다) */
+export function findId(body: FindIdRequest) {
+  return request<string>('/auth/find-id', { method: 'POST', body });
+}
+
+export type PasswordCodeRequest = { memberName: string; email: string };
+
+/** 비밀번호 재설정 인증번호를 이메일로 보낸다 (다시 보내기도 같은 API) */
+export function sendPasswordCode(body: PasswordCodeRequest) {
+  return request<void>('/auth/password/send-code', { method: 'POST', body });
+}
+
+/** 인증번호 확인 → 비밀번호 재설정에 쓸 임시 토큰 */
+export function verifyPasswordCode(body: PasswordCodeRequest & { code: string }) {
+  return request<string>('/auth/password/verify-code', { method: 'POST', body });
+}
+
+/** 임시 토큰으로 새 비밀번호 저장 */
+export function resetPassword(body: { resetToken: string; newPassword: string }) {
+  return request<void>('/auth/password/reset', { method: 'POST', body });
+}
