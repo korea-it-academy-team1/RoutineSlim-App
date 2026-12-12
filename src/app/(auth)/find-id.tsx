@@ -31,6 +31,12 @@ export default function FindIdRoute() {
     setErrorMessage(null);
     try {
       const memberName = await findId({ name, email });
+      // [아이디 찾기 빈 결과 - 권기쁨] 서버(#36)는 맞는 회원이 없거나 소셜 로그인 회원이면 오류 대신 "" 를 준다
+      if (!memberName?.trim()) {
+        setFoundId(null);
+        setErrorMessage('입력한 이름과 이메일로 가입된 아이디가 없어요. 소셜 로그인으로 가입했다면 소셜 로그인을 이용해 주세요.');
+        return;
+      }
       setFoundId(maskMemberName(memberName));
     } catch (error) {
       // 서버 문구 그대로 ('존재하지 않는 계정입니다' 등)
