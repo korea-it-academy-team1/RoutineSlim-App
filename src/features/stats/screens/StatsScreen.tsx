@@ -42,9 +42,20 @@ type StatsScreenProps = {
   onRetry?: () => void;
   /** -1 이전 달, 1 다음 달 */
   onChangeMonth: (delta: number) => void;
+  /** [통계 예산선 - 권기쁨] 마이 > 월 예산 (지금 정해 둔 값. 지난달에도 같은 값으로 비교) */
+  monthlyBudget?: number | null;
 };
 
-export function StatsScreen({ year, month, kind, items, errorMessage, onRetry, onChangeMonth }: StatsScreenProps) {
+export function StatsScreen({
+  year,
+  month,
+  kind,
+  items,
+  errorMessage,
+  onRetry,
+  onChangeMonth,
+  monthlyBudget,
+}: StatsScreenProps) {
   const summary = useMemo(() => summarizeByCategory(items ?? []), [items]);
   const text = MONTH_TEXT[kind];
 
@@ -77,6 +88,7 @@ export function StatsScreen({ year, month, kind, items, errorMessage, onRetry, o
           count={summary.count}
           categories={summary.categories}
           caption={text.caption}
+          budget={monthlyBudget}
         />
 
         <View style={styles.section}>
