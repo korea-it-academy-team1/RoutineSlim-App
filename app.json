@@ -49,11 +49,14 @@
       [
         "expo-build-properties",
         {
-          "android" : {
+          "android": {
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
