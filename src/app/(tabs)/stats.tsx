@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 
+import { useMyInfo } from '@/features/my/hooks/useMyInfo';
 import { useMonthlyPayments } from '@/features/payment/hooks/useMonthlyPayments';
 import { buildMonthPayments, getMonthKind } from '@/features/payment/utils/monthlyPayments';
 import { StatsScreen } from '@/features/stats/screens/StatsScreen';
@@ -22,6 +23,8 @@ export default function StatsRoute() {
   const kind = getMonthKind(visibleMonth, today);
 
   const { subscriptions, loaded, error: subscriptionsError, reload: reloadSubscriptions } = useActiveSubscriptions();
+  // [통계 예산선 - 권기쁨] 마이 > 월 예산 (화면에 들어올 때마다 다시 불러온다)
+  const { info } = useMyInfo();
   const {
     payments,
     error: paymentsError,
@@ -49,6 +52,7 @@ export default function StatsRoute() {
         void reloadSubscriptions();
       }}
       onChangeMonth={(delta) => setVisibleMonth((current) => shiftMonth(current, delta))}
+      monthlyBudget={info?.monthlyBudget}
     />
   );
 }

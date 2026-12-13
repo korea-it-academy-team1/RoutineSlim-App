@@ -4,38 +4,29 @@
  * "서버에 무엇을 보내고 무엇을 받는지" 만 담당한다. 화면·상태는 authStore.ts(4번)가 다룬다.
  * 서버 코드: RoutineSlim-Server domain/auth/controller/AuthController.java
  *
- * [로그인 - 이대수] 지금은 1번 방식: 로그인하면 회원 UUID 를 받는다.
- * JWT(3번)로 바꿀 때: [1번 임시 - 이대수] 부분은 주석 처리, [JWT 로그인 - 이대수] 부분은 주석 해제 (Ctrl + /)
+ * [로그인 - 이대수] 3번 JWT 방식으로 동작한다.
  *
- * 서버 API (1번 방식)
- *   POST /auth/login    { memberName, memberPassword } → "019a3c2e-..." (회원 UUID 문자열)
- *                       아이디·비밀번호가 틀리면 현재 서버는 500 (서버 쪽 수정 예정, 401 이 될 수 있음)
- *   GET  /api/v1/users/me  헤더 X-Member-Id: <UUID> → { memberId, memberName, name, email }
+ * 서버 API (3번 JWT)
+ *   POST /auth/login         { memberName, memberPassword, keepLoggedIn } → AuthTokens
+ *   POST /auth/signup        { memberName, memberPassword, name, email, phone } → AuthTokens
+ *   POST /auth/social/login  { provider, token } 또는 { provider, code, redirectUri, state } → AuthTokens
+ *   POST /auth/refresh       { refreshToken } → AuthTokens (refreshToken 도 새 값, 예전 값은 서버에서 폐기)
+ *   POST /auth/logout        { refreshToken } → 200, 본문 없음
+ *   GET  /api/v1/users/me    헤더 Authorization: Bearer <accessToken> → { memberId, memberName, name, email }
  *
- * 서버 API (3번 JWT, 나중에)
- *   POST /auth/login    { memberName, memberPassword, keepLoggedIn } → AuthTokens
- *   POST /auth/refresh  { refreshToken } → AuthTokens (refreshToken 도 새 값, 예전 값은 서버에서 폐기)
- *   POST /auth/logout   { refreshToken } → 200, 본문 없음
- *
- * (나중에) 소셜 로그인 POST /auth/social/login { provider: 'KAKAO', token }
- *   서버 provider 는 대문자(GOOGLE, KAKAO, NAVER), 화면 SocialProvider 는 소문자라 변환이 필요하다.
+ * 소셜 로그인 provider 는 대문자(GOOGLE, KAKAO, NAVER), 화면 SocialProvider 는 소문자라 변환이 필요하다.
  */
 import { request } from '@/api/client';
 
 /** 로그인 화면(LoginScreen)이 넘겨주는 값 그대로. 이름이 서버와 다르다 (아래 login 에서 변환) */
 export type LoginCredentials = { id: string; password: string; keepLoggedIn: boolean };
 
-/** 서버 LoginRequestDTO 필드 이름 (keepLoggedIn 은 1번 방식 서버에서는 무시된다) */
+/** 서버 LoginRequestDTO 필드 이름 */
 type LoginRequestBody = { memberName: string; memberPassword: string; keepLoggedIn: boolean };
 
 /** 화면 이름 → 서버 이름: id → memberName, password → memberPassword */
 function toLoginBody({ id, password, keepLoggedIn }: LoginCredentials): LoginRequestBody {
   return { memberName: id, memberPassword: password, keepLoggedIn };
-}
-
-// [1번 임시 - 이대수] 로그인 → 회원 UUID 문자열
-export function login(credentials: LoginCredentials) {
-  return request<string>('/auth/login', { method: 'POST', body: toLoginBody(credentials) });
 }
 
 /**
@@ -53,13 +44,11 @@ export type SignupRequest = {
 };
 
 /**
- * 회원가입 → 새 회원 UUID 문자열 (1번 방식)
+ * 회원가입 → AuthTokens (로그인 상태 유지로 간주)
  *   POST /auth/signup
- *   - 아이디가 이미 있으면 400 '이미 사용 중인 아이디입니다.'
- *   - 이메일이 이미 있으면 서버가 검사하지 않아 DB 오류로 500 이 난다 (서버 보완 필요)
  */
 export function signup(body: SignupRequest) {
-  return request<string>('/auth/signup', { method: 'POST', body });
+  return request<AuthTokens>('/auth/signup', { method: 'POST', body });
 }
 
 /** [소셜 로그인 - 권기쁨] 서버 SocialProvider enum 값 (대문자) */
@@ -75,38 +64,38 @@ export type SocialCredential =
   | { code: string; redirectUri: string; state?: string };
 
 /**
- * [소셜 로그인 - 권기쁨] 소셜 로그인 → 회원 UUID 문자열 (1번 방식)
+ * [소셜 로그인 - 권기쁨] 소셜 로그인 → AuthTokens (로그인 상태 유지로 간주)
  * - 서버가 그 회사 사용자 정보 API 로 검증한다
  * - 처음 로그인하는 사람이면 서버가 회원을 새로 만든다 (SocialLoginServiceImpl)
  */
 export function socialLogin(provider: ServerSocialProvider, credential: SocialCredential) {
-  return request<string>('/auth/social/login', { method: 'POST', body: { provider, ...credential } });
+  return request<AuthTokens>('/auth/social/login', { method: 'POST', body: { provider, ...credential } });
 }
 
-//// [JWT 로그인 - 이대수] 서버 TokenResponseDTO (로그인·재발급 응답)
-//export type AuthTokens = {
-//  /** API 호출용 토큰 (JWT). 수명 30분 */
-//  accessToken: string;
-//  /** accessToken 유효 시간 (초) */
-//  expiresIn: number;
-//  /** 재발급용 토큰. 로그인 상태 유지 켬 14일 / 끔 1일 */
-//  refreshToken: string;
-//};
-//
-//// [JWT 로그인 - 이대수] 로그인 → 토큰
-//export function login(credentials: LoginCredentials) {
-//  return request<AuthTokens>('/auth/login', { method: 'POST', body: toLoginBody(credentials) });
-//}
-//
-//// [JWT 로그인 - 이대수] 쓴 refreshToken 은 서버에서 폐기되므로, 부른 쪽은 응답의 새 토큰으로 바꿔 저장해야 한다
-//export function refresh(refreshToken: string) {
-//  return request<AuthTokens>('/auth/refresh', { method: 'POST', body: { refreshToken } });
-//}
-//
-//// [JWT 로그인 - 이대수] 로그아웃 (서버의 refresh token 폐기)
-//export function logout(refreshToken: string) {
-//  return request<void>('/auth/logout', { method: 'POST', body: { refreshToken } });
-//}
+// [JWT 로그인 - 이대수] 서버 TokenResponseDTO (로그인·재발급 응답)
+export type AuthTokens = {
+  /** API 호출용 토큰 (JWT). 수명 30분 */
+  accessToken: string;
+  /** accessToken 유효 시간 (초) */
+  expiresIn: number;
+  /** 재발급용 토큰. 로그인 상태 유지 켬 14일 / 끔 1일 */
+  refreshToken: string;
+};
+
+// [JWT 로그인 - 이대수] 로그인 → 토큰
+export function login(credentials: LoginCredentials) {
+  return request<AuthTokens>('/auth/login', { method: 'POST', body: toLoginBody(credentials) });
+}
+
+// [JWT 로그인 - 이대수] 쓴 refreshToken 은 서버에서 폐기되므로, 부른 쪽은 응답의 새 토큰으로 바꿔 저장해야 한다
+export function refresh(refreshToken: string) {
+  return request<AuthTokens>('/auth/refresh', { method: 'POST', body: { refreshToken } });
+}
+
+// [JWT 로그인 - 이대수] 로그아웃 (서버의 refresh token 폐기)
+export function logout(refreshToken: string) {
+  return request<void>('/auth/logout', { method: 'POST', body: { refreshToken } });
+}
 
 /*
  * [계정 찾기] 아이디 찾기·비밀번호 재설정 (로그인 없이 호출)
