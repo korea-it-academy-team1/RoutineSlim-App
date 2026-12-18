@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "440612079540",
+    "project_id": "routineslim-7bac2",
+    "storage_bucket": "routineslim-7bac2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:440612079540:android:44ec31847813200050d4e1",
+        "android_client_info": {
+          "package_name": "org.routineslim.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzCqhTLvbd_znKBjilzxHXVxTl3pnJQbw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
