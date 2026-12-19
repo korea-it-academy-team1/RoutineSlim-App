@@ -1,3 +1,4 @@
+import { request } from '@/api/client';
 import { authorizedRequest } from '@/features/auth/authorizedRequest';
 
 // FCM 토큰 등록 요청 데이터
@@ -13,5 +14,20 @@ export function registerDevice(
   return authorizedRequest<void>('/device/token', {
     method: 'POST',
     body,
+  });
+}
+
+// 로그아웃 시 FCM 알림 수신 해제
+export function unregisterDevice(
+  fcmToken: string,
+  accessToken: string,
+): Promise<void> {
+  return request<void>('/device/token', {
+    method: 'POST',
+    token: accessToken,
+    body: {
+      fcmToken,
+      notificationEnabled: false,
+    },
   });
 }
