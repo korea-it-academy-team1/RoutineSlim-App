@@ -23,6 +23,8 @@ import * as authApi from './api/authApi';
 import type { AuthTokens, LoginCredentials, ServerSocialProvider, SignupRequest, SocialCredential } from './api/authApi';
 import { clearRefreshToken, loadRefreshToken, saveRefreshToken } from './tokenStorage';
 
+import { disablePushNotificationOnLogout } from '@/features/notification/service/logoutNotificationService';
+
 // [JWT 로그인 - 이대수] ------------------------------------------------------------- 시작
 type AuthState = {
   /**
@@ -126,6 +128,10 @@ export const useAuthStore = create<AuthState>()((set, get) => {
     },
 
     signOut: async () => {
+
+      // [결제 알림] 로그아웃 전 알림 수신 해제
+      await disablePushNotificationOnLogout();
+
       // 상태를 지우기 전에 서버에 보낼 토큰을 따로 담아 둔다
       const { refreshToken } = get();
       set(signedOut); // 화면은 바로 로그아웃

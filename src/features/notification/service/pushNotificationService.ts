@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-// Firebase FCM 토큰 발급
+// 로그인 시 Firebase FCM 토큰 발급
 export async function getFcmToken(): Promise<string | null> {
   // Android에서만 실행
   if (Platform.OS !== 'android') {
@@ -35,6 +35,21 @@ export async function getFcmToken(): Promise<string | null> {
   }
 
   // Firebase FCM 토큰 발급
+  const token = await Notifications.getDevicePushTokenAsync();
+
+  return token.data;
+}
+
+// 로그아웃 시 현재 기기의 FCM 토큰 조회
+export async function getFcmTokenForLogout(): Promise<string | null> {
+  // Android에서만 실행
+  if (Platform.OS !== 'android') {
+    return null;
+  }
+
+  const Notifications = await import('expo-notifications');
+
+  // 알림 권한 요청 없이 현재 기기의 FCM 토큰 조회
   const token = await Notifications.getDevicePushTokenAsync();
 
   return token.data;
