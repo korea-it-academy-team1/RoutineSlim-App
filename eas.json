@@ -14,7 +14,11 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://routineslim-server.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://routineslim-server.onrender.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "88536803194-jbv93gn553sepj3kpk6v6fjvhjne8ofb.apps.googleusercontent.com",
+        "EXPO_PUBLIC_KAKAO_REST_API_KEY": "6af2a59caf2a7d8311a1db71786e82f1",
+        "EXPO_PUBLIC_NAVER_CLIENT_ID": "VyMIKqcRUWMY_LZ0yk16",
+        "EXPO_PUBLIC_OAUTH_BRIDGE_URL": "https://routineslim-app.vercel.app/oauth-bridge"
       }
     },
     "production": {

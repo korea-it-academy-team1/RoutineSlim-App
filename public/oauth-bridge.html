@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>루틴슬림 로그인 중</title>
+  <!--
+    [소셜 로그인 - 권기쁨] 앱(APK) 소셜 로그인 중계 페이지
+    카카오·네이버·구글은 로그인 후 이 https 주소로 돌아온다.
+    받은 값(?code&state, #access_token)을 그대로 앱 주소 routineslim://oauth-return 으로 넘긴다.
+    앱 코드: src/features/auth/social/bridgeLogin.ts
+  -->
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f6f6fb; color: #222; }
+    main { text-align: center; padding: 24px; }
+    a { display: inline-block; margin-top: 16px; padding: 12px 20px; border-radius: 12px; background: #5b5bd6; color: #fff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>로그인을 마무리하고 있어요…</p>
+    <a id="back" href="routineslim://oauth-return">앱으로 돌아가기</a>
+  </main>
+  <script>
+    var target = 'routineslim://oauth-return' + location.search + location.hash;
+    document.getElementById('back').href = target;
+    location.replace(target);
+  </script>
+</body>
+</html>

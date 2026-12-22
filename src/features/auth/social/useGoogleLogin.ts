@@ -12,10 +12,16 @@
  *   EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID  안드로이드 빌드에서 실행할 때
  *   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID      iOS 빌드에서 실행할 때
  * 지금 플랫폼의 값이 비어 있으면 configured=false → 버튼을 눌러도 창을 열지 않고 안내만 한다.
+ *
+ * [소셜 로그인 - 권기쁨] 앱(APK)은 안드로이드 Client ID 대신 웹 Client ID 로 https 중계 페이지를 거친다.
+ *   (구글이 새 안드로이드 Client ID 의 앱 전용 주소 방식을 막아 두어서. bridgeLogin.ts 참고)
+ *   안드로이드 Client ID 가 따로 있으면 기존 방식을 그대로 쓴다.
  */
 import * as Google from 'expo-auth-session/providers/google';
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
+
+import { startBridgeLogin } from './bridgeLogin';
 
 // 팝업 닫기(WebBrowser.maybeCompleteAuthSession)는 src/app/_layout.tsx 에서 한다
 
@@ -28,8 +34,11 @@ const clientIds = {
 const currentClientId =
   Platform.OS === 'android' ? clientIds.android : Platform.OS === 'ios' ? clientIds.ios : clientIds.web;
 
+// 앱인데 플랫폼 전용 Client ID 가 없으면 웹 Client ID 로 중계 페이지 방식을 쓴다
+const useBridge = Platform.OS !== 'web' && currentClientId.length === 0 && clientIds.web.length > 0;
+
 /** 지금 플랫폼에 맞는 구글 Client ID 가 .env.local 에 들어 있는지 */
-export const isGoogleLoginConfigured = currentClientId.length > 0;
+export const isGoogleLoginConfigured = currentClientId.length > 0 || useBridge;
 
 // 값이 비어 있으면 라이브러리가 화면을 그릴 때 바로 오류를 던지므로 자리만 채워 둔다 (configured=false 라 실제로 쓰이지 않음)
 const PLACEHOLDER = 'not-configured';
@@ -66,10 +75,24 @@ export function useGoogleLogin({ onToken, onError }: Options) {
     // dismiss / cancel: 사용자가 창을 닫은 것이라 안내하지 않는다
   }, [response]);
 
+  const startWithBridge = async () => {
+    const result = await startBridgeLogin('https://accounts.google.com/o/oauth2/v2/auth', {
+      client_id: clientIds.web,
+      response_type: 'token',
+      scope: 'openid profile email',
+      prompt: 'select_account',
+    });
+    if (result.type === 'success' && result.params.access_token) {
+      handlers.current.onToken(result.params.access_token);
+    } else if (result.type !== 'cancel') {
+      handlers.current.onError('구글 로그인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+    }
+  };
+
   return {
     configured: isGoogleLoginConfigured,
     /** 요청 준비가 끝나야 창을 열 수 있다 */
-    ready: isGoogleLoginConfigured && request != null,
-    start: () => promptAsync(),
+    ready: isGoogleLoginConfigured && (useBridge || request != null),
+    start: () => (useBridge ? startWithBridge() : promptAsync()),
   };
 }
