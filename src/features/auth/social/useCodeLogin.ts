@@ -13,9 +13,15 @@
  *   EXPO_PUBLIC_KAKAO_REST_API_KEY   카카오 REST API 키 (= client_id, 공개돼도 되는 값)
  *   EXPO_PUBLIC_NAVER_CLIENT_ID      네이버 Client ID (공개돼도 되는 값. Secret 은 서버에만)
  * 리디렉션 URI: 웹은 http://localhost:8081 (각 콘솔에 똑같이 등록)
+ *              앱(APK)은 https 중계 페이지 BRIDGE_REDIRECT_URI (bridgeLogin.ts 참고)
  */
 import * as AuthSession from 'expo-auth-session';
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
+
+import { BRIDGE_REDIRECT_URI, startBridgeLogin } from './bridgeLogin';
+
+const isWeb = Platform.OS === 'web';
 
 export type CodeLoginProvider = 'kakao' | 'naver';
 
@@ -78,10 +84,23 @@ export function useCodeLogin(provider: CodeLoginProvider, { onCode, onError }: O
     // dismiss / cancel: 사용자가 창을 닫은 것이라 안내하지 않는다
   }, [response, request, redirectUri, config.label]);
 
+  // [소셜 로그인 - 권기쁨] 앱은 앱 전용 주소를 받아 주지 않는 카카오·네이버 때문에 https 중계 페이지로 돌아온다
+  const startOnApp = async () => {
+    const result = await startBridgeLogin(config.discovery.authorizationEndpoint, {
+      client_id: config.clientId,
+      response_type: 'code',
+    });
+    if (result.type === 'success' && result.params.code) {
+      handlers.current.onCode({ code: result.params.code, redirectUri: BRIDGE_REDIRECT_URI, state: result.params.state });
+    } else if (result.type !== 'cancel') {
+      handlers.current.onError(`${config.label} 로그인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.`);
+    }
+  };
+
   const configured = isCodeLoginConfigured(provider);
   return {
     configured,
-    ready: configured && request != null,
-    start: () => promptAsync(),
+    ready: configured && (isWeb ? request != null : true),
+    start: () => (isWeb ? promptAsync() : startOnApp()),
   };
 }
