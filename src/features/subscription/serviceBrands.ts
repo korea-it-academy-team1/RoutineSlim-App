@@ -36,6 +36,16 @@ import DisneyPlusLogo from '@/assets/images/service-logos/disney-plus.svg';
 import ICloudLogo from '@/assets/images/service-logos/icloud.svg';
 import ICloudLogoLarge from '@/assets/images/service-logos/icloud-lg.svg';
 import SpotifyLogo from '@/assets/images/service-logos/spotify.svg';
+import TvingLogo from '@/assets/images/service-logos/tving.svg';
+import CoupangPlayLogo from '@/assets/images/service-logos/coupang-play.svg';
+import WavveLogo from '@/assets/images/service-logos/wavve.svg';
+import WatchaLogo from '@/assets/images/service-logos/watcha.svg';
+import MelonLogo from '@/assets/images/service-logos/melon.svg';
+import GenieLogo from '@/assets/images/service-logos/genie.svg';
+import GoogleOneLogo from '@/assets/images/service-logos/google-one.svg';
+import NaverMyboxLogo from '@/assets/images/service-logos/naver-mybox.svg';
+import CoupangWowLogo from '@/assets/images/service-logos/coupang-wow.svg';
+import NaverPlusLogo from '@/assets/images/service-logos/naver-plus.svg';
 
 import { Colors } from '@/constants/theme';
 import type { ServiceLogo } from './types';
@@ -123,6 +133,136 @@ export const SERVICE_BRANDS: Record<string, ServiceBrand> = {
         accent: {
             color: '#F59E0B',
             soft: '#FEF3DC'
+        },
+    },
+
+    '티빙': {
+        logo: {
+            kind: 'icon',
+            Icon: TvingLogo,
+            size: 22.32,
+            background: '#FF153C'
+        },
+        accent: {
+            color: '#FF153C',
+            soft: '#FFE8EC'
+        },
+    },
+
+    '쿠팡플레이': {
+        logo: {
+            kind: 'icon',
+            Icon: CoupangPlayLogo,
+            size: 22.32,
+            background: '#2878FF'
+        },
+        accent: {
+            color: '#2878FF',
+            soft: '#E8F0FF'
+        },
+    },
+
+    '웨이브': {
+        logo: {
+            kind: 'icon',
+            Icon: WavveLogo,
+            size: 22.32,
+            background: '#0055FF'
+        },
+        accent: {
+            color: '#0055FF',
+            soft: '#E6EEFF'
+        },
+    },
+
+    '왓챠': {
+        logo: {
+            kind: 'icon',
+            Icon: WatchaLogo,
+            size: 22.32,
+            background: '#FF0558'
+        },
+        accent: {
+            color: '#FF0558',
+            soft: '#FFE6EE'
+        },
+    },
+
+    '멜론': {
+        logo: {
+            kind: 'icon',
+            Icon: MelonLogo,
+            size: 22.32,
+            background: '#F2F2F2'
+        },
+        accent: {
+            color: '#70C94E',
+            soft: '#EAF7E5'
+        },
+    },
+
+    '지니뮤직': {
+        logo: {
+            kind: 'icon',
+            Icon: GenieLogo,
+            size: 22.32,
+            background: '#FFFFFF'
+        },
+        accent: {
+            color: '#00BFFF',
+            soft: '#E6F8FF'
+        },
+    },
+
+    'Google One': {
+        logo: {
+            kind: 'icon',
+            Icon: GoogleOneLogo,
+            size: 22.32,
+            background: '#FFFFFF'
+        },
+        accent: {
+            color: '#4285F4',
+            soft: '#E8F0FE'
+        },
+    },
+
+    '네이버 MYBOX': {
+        logo: {
+            kind: 'icon',
+            Icon: NaverMyboxLogo,
+            size: 22.32,
+            background: '#FFFFFF'
+        },
+        accent: {
+            color: '#3478F6',
+            soft: '#E8F0FF'
+        },
+    },
+
+    '쿠팡 와우': {
+        logo: {
+            kind: 'icon',
+            Icon: CoupangWowLogo,
+            size: 22.32,
+            background: '#F2F2F2'
+        },
+        accent: {
+            color: '#C83D32',
+            soft: '#FCEAE8'
+        },
+    },
+
+    '네이버플러스 멤버십': {
+        logo: {
+            kind: 'icon',
+            Icon: NaverPlusLogo,
+            size: 22.32,
+            background: '#22264F'
+        },
+        accent: {
+            color: '#6059C5',
+            soft: '#EEEDFA'
         },
     },
 }
