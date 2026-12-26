@@ -29,7 +29,7 @@ export function CategorySpendingCard({
   total,
   count,
   categories,
-  caption = '이번 달 총 구독료',
+  caption = '이번 달 결제 금액',
   budget,
 }: CategorySpendingCardProps) {
   const shares = categories.filter((c) => c.total > 0);

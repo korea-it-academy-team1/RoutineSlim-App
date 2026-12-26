@@ -22,7 +22,8 @@ import { colors } from '@/theme';
  * (업데이트에서 다음 결제일을 바꾸지 않았으면 기존 시작일을 그대로 둔다)
  */
 export default function ScanResultRoute() {
-  const result = useScanStore((state) => state.result);
+  // 저장소를 비운 뒤 홈으로 넘어가는 동안 '결과 없음'이 보이지 않게, 화면을 열 때의 결과를 그대로 쓴다
+  const [result] = useState(() => useScanStore.getState().result);
   const clear = useScanStore((state) => state.clear);
   const { subscriptions } = useActiveSubscriptions();
   const { info } = useMyInfo();
@@ -64,8 +65,7 @@ export default function ScanResultRoute() {
       router.dismissTo('/home'); // 홈은 다시 보일 때 구독 목록을 새로 불러온다
     } catch (e) {
       setErrorMessage(e instanceof Error ? e.message : '구독을 저장하지 못했어요.');
-    } finally {
-      setSubmitting(false);
+      setSubmitting(false); // 성공하면 홈으로 넘어갈 때까지 버튼을 잠가 두 번 저장되지 않게 한다
     }
   };
 
