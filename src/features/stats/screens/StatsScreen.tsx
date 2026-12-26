@@ -20,7 +20,7 @@ import { formatPercent, summarizeByCategory, type StatsItem } from '../utils/sum
 const MONTH_TEXT: Record<MonthKind, { caption: string; note?: string; empty: string }> = {
   past: { caption: '결제한 구독료', empty: '이 달에는 결제한 구독이 없어요' },
   current: {
-    caption: '이번 달 총 구독료',
+    caption: '이번 달 결제 금액',
     note: '이미 결제한 금액과 남은 결제 예정 금액을 합친 값이에요.',
     empty: '이번 달에는 결제할 구독이 없어요',
   },
